@@ -131,3 +131,8 @@ flutter test
   already map a negative answer to `NetworkFailure`, so wiring a real connectivity check later
   needs no other change.
 - Prices are integers of paise (`Money`), never `double`.
+- The watchlist uses `ReorderableListView.onReorder`, which Flutter 3.41+ marks deprecated in
+  favour of `onReorderItem`. The app targets the 3.35 line (the SDK range in `pubspec.yaml`),
+  where `onReorderItem` does not exist yet, so the older callback is kept for compatibility.
+  The drop-index correction it requires already lives in `ReorderWatchlistStocks`, so moving to
+  the newer callback later is a one-line change in the widget.
