@@ -12,6 +12,7 @@ import '../../../../../../core/widgets/app_loading_view.dart';
 import '../../../bloc/ticket_bloc.dart';
 import '../../../bloc/ticket_event.dart';
 import '../../../bloc/ticket_state.dart';
+import 'ticket_chart.dart';
 import 'ticket_quantity_field.dart';
 import 'ticket_side_selector.dart';
 import 'ticket_summary.dart';
@@ -57,7 +58,7 @@ class _TicketBody extends StatelessWidget {
     return ListView(
       padding: responsive.all(AppDimens.spaceLg),
       children: <Widget>[
-        _LivePriceHeader(ready: ready),
+        _PriceCard(ready: ready),
         responsive.verticalGap(AppDimens.spaceLg),
         TicketSideSelector(side: ready.side),
         responsive.verticalGap(AppDimens.spaceLg),
@@ -89,9 +90,9 @@ class _TicketBody extends StatelessWidget {
   }
 }
 
-/// Symbol, live price and change, updating as ticks arrive.
-class _LivePriceHeader extends StatelessWidget {
-  const _LivePriceHeader({required this.ready});
+/// Symbol, live price, change and the recent price chart, all in one card.
+class _PriceCard extends StatelessWidget {
+  const _PriceCard({required this.ready});
 
   final TicketReady ready;
 
@@ -108,42 +109,49 @@ class _LivePriceHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusMd)),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(ready.symbol, style: textTheme.titleMedium),
-                responsive.verticalGap(AppDimens.spaceXxs),
-                Text(
-                  AppStrings.lastTradedPriceShort,
-                  style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(ready.symbol, style: textTheme.titleMedium),
+                    responsive.verticalGap(AppDimens.spaceXxs),
+                    Text(
+                      AppStrings.lastTradedPriceShort,
+                      style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (price != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      price.format(),
+                      style: textTheme.titleLarge?.copyWith(
+                        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    responsive.verticalGap(AppDimens.spaceXxs),
+                    Text(
+                      AppStrings.liveBadge,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.gain,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
-          if (price != null)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Text(
-                  price.format(),
-                  style: textTheme.titleLarge?.copyWith(
-                    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-                  ),
-                ),
-                responsive.verticalGap(AppDimens.spaceXxs),
-                Text(
-                  AppStrings.liveBadge,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.gain,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+          responsive.verticalGap(AppDimens.spaceMd),
+          TicketChart(symbol: ready.symbol),
         ],
       ),
     );

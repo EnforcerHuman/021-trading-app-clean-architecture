@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_dimens.dart';
+import '../theme/app_colors.dart';
 import '../utils/app_responsive.dart';
 
 /// Centred empty state used by every list screen.
@@ -38,12 +39,19 @@ class AppEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(
-                icon,
-                size: responsive.square(AppDimens.iconMd * 2),
-                color: colorScheme.outline,
+              Container(
+                padding: responsive.all(AppDimens.spaceLg),
+                decoration: const BoxDecoration(
+                  color: AppColors.brandTint,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: responsive.square(AppDimens.iconMd * 1.6),
+                  color: AppColors.brand,
+                ),
               ),
-              responsive.verticalGap(AppDimens.spaceMd),
+              responsive.verticalGap(AppDimens.spaceLg),
             ],
             Text(
               title,
