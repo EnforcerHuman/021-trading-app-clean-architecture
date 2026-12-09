@@ -31,8 +31,12 @@ const List<StockModel> _stockUniverse = <StockModel>[
 /// bound to one symbol is never rebuilt by another symbol's tick.
 @LazySingleton(as: MarketFeedDataSource)
 class MockMarketFeedDataSource implements MarketFeedDataSource {
-  /// Creates the feed. [seed] keeps a run reproducible in tests.
-  MockMarketFeedDataSource({int seed = _defaultSeed}) : _random = math.Random(seed) {
+  /// Creates the feed.
+  ///
+  /// The generator is seeded with a constant so a run is reproducible. It is
+  /// not a constructor parameter: the dependency container builds this class and
+  /// would try to resolve an `int` from itself.
+  MockMarketFeedDataSource() : _random = math.Random(_defaultSeed) {
     for (final stock in _stockUniverse) {
       _tickers[stock.symbol] = _SymbolTicker(
         QuoteModel(

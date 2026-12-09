@@ -99,7 +99,31 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i932.NetworkInfo>(
       () => const _i932.AlwaysOnlineNetworkInfo(),
     );
+    gh.lazySingleton<_i372.MarketFeedDataSource>(
+      () => _i1071.MockMarketFeedDataSource(),
+    );
     gh.lazySingleton<_i76.Clock>(() => const _i76.SystemClock());
+    gh.lazySingleton<_i881.MarketRepository>(
+      () => _i521.MarketRepositoryImpl(
+        gh<_i372.MarketFeedDataSource>(),
+        gh<_i932.NetworkInfo>(),
+      ),
+    );
+    gh.factory<_i369.GetStocks>(
+      () => _i369.GetStocks(gh<_i881.MarketRepository>()),
+    );
+    gh.factory<_i431.GetTickRate>(
+      () => _i431.GetTickRate(gh<_i881.MarketRepository>()),
+    );
+    gh.factory<_i38.SetTickRate>(
+      () => _i38.SetTickRate(gh<_i881.MarketRepository>()),
+    );
+    gh.factory<_i480.WatchQuote>(
+      () => _i480.WatchQuote(gh<_i881.MarketRepository>()),
+    );
+    gh.factory<_i993.WatchTickRate>(
+      () => _i993.WatchTickRate(gh<_i881.MarketRepository>()),
+    );
     gh.lazySingleton<_i371.WatchlistLocalDataSource>(
       () => _i684.SharedPreferencesWatchlistLocalDataSource(
         gh<_i460.SharedPreferences>(),
@@ -123,8 +147,29 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i965.PortfolioRepository>(
       () => _i452.PortfolioRepositoryImpl(gh<_i497.PortfolioLocalDataSource>()),
     );
-    gh.lazySingleton<_i372.MarketFeedDataSource>(
-      () => _i1071.MockMarketFeedDataSource(seed: gh<int>()),
+    gh.factory<_i442.PlaceOrder>(
+      () => _i442.PlaceOrder(
+        gh<_i413.ValidateOrderQuantity>(),
+        gh<_i965.PortfolioRepository>(),
+        gh<_i881.MarketRepository>(),
+        gh<_i399.IdGenerator>(),
+        gh<_i76.Clock>(),
+      ),
+    );
+    gh.factory<_i774.WatchPositions>(
+      () => _i774.WatchPositions(
+        gh<_i965.PortfolioRepository>(),
+        gh<_i881.MarketRepository>(),
+      ),
+    );
+    gh.factory<_i1064.MarketBloc>(
+      () => _i1064.MarketBloc(
+        gh<_i369.GetStocks>(),
+        gh<_i431.GetTickRate>(),
+        gh<_i993.WatchTickRate>(),
+        gh<_i38.SetTickRate>(),
+        gh<_i480.WatchQuote>(),
+      ),
     );
     gh.factory<_i492.AddStockToWatchlist>(
       () => _i492.AddStockToWatchlist(gh<_i974.WatchlistRepository>()),
@@ -143,27 +188,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i649.ReorderWatchlistStocks>(
       () => _i649.ReorderWatchlistStocks(gh<_i974.WatchlistRepository>()),
-    );
-    gh.lazySingleton<_i881.MarketRepository>(
-      () => _i521.MarketRepositoryImpl(
-        gh<_i372.MarketFeedDataSource>(),
-        gh<_i932.NetworkInfo>(),
-      ),
-    );
-    gh.factory<_i369.GetStocks>(
-      () => _i369.GetStocks(gh<_i881.MarketRepository>()),
-    );
-    gh.factory<_i431.GetTickRate>(
-      () => _i431.GetTickRate(gh<_i881.MarketRepository>()),
-    );
-    gh.factory<_i38.SetTickRate>(
-      () => _i38.SetTickRate(gh<_i881.MarketRepository>()),
-    );
-    gh.factory<_i480.WatchQuote>(
-      () => _i480.WatchQuote(gh<_i881.MarketRepository>()),
-    );
-    gh.factory<_i993.WatchTickRate>(
-      () => _i993.WatchTickRate(gh<_i881.MarketRepository>()),
     );
     gh.factory<_i349.GetHoldings>(
       () => _i349.GetHoldings(gh<_i965.PortfolioRepository>()),
@@ -204,23 +228,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i941.WalletBloc>(
       () => _i941.WalletBloc(gh<_i752.GetWallet>(), gh<_i835.WatchWallet>()),
     );
+    gh.factory<_i315.HoldingsBloc>(
+      () => _i315.HoldingsBloc(gh<_i774.WatchPositions>()),
+    );
     gh.factory<_i823.ConfirmationCubit>(
       () => _i823.ConfirmationCubit(gh<_i532.GetOrderById>()),
-    );
-    gh.factory<_i442.PlaceOrder>(
-      () => _i442.PlaceOrder(
-        gh<_i413.ValidateOrderQuantity>(),
-        gh<_i965.PortfolioRepository>(),
-        gh<_i881.MarketRepository>(),
-        gh<_i399.IdGenerator>(),
-        gh<_i76.Clock>(),
-      ),
-    );
-    gh.factory<_i774.WatchPositions>(
-      () => _i774.WatchPositions(
-        gh<_i965.PortfolioRepository>(),
-        gh<_i881.MarketRepository>(),
-      ),
     );
     gh.factory<_i975.TicketBloc>(
       () => _i975.TicketBloc(
@@ -230,18 +242,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i413.ValidateOrderQuantity>(),
         gh<_i442.PlaceOrder>(),
       ),
-    );
-    gh.factory<_i1064.MarketBloc>(
-      () => _i1064.MarketBloc(
-        gh<_i369.GetStocks>(),
-        gh<_i431.GetTickRate>(),
-        gh<_i993.WatchTickRate>(),
-        gh<_i38.SetTickRate>(),
-        gh<_i480.WatchQuote>(),
-      ),
-    );
-    gh.factory<_i315.HoldingsBloc>(
-      () => _i315.HoldingsBloc(gh<_i774.WatchPositions>()),
     );
     return this;
   }
