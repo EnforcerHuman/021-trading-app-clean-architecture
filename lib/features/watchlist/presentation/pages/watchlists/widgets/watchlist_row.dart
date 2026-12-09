@@ -74,8 +74,11 @@ class _WatchlistRowState extends State<WatchlistRow> {
     });
   }
 
-  /// Colour of the sparkline: the direction of the move across the window.
+  /// Colour of the sparkline, matching the change shown next to it so the
+  /// line and the number never disagree.
   Color get _sparkColor {
+    final quote = _quote;
+    if (quote != null) return AppColors.forChange(quote.change);
     if (_prices.length < 2) return AppColors.flat;
     return _prices.last >= _prices.first ? AppColors.gain : AppColors.loss;
   }

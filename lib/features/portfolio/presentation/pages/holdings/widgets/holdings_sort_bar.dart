@@ -23,27 +23,24 @@ class HoldingsSortBar extends StatelessWidget {
         horizontal: AppDimens.spaceMd,
         vertical: AppDimens.spaceXs,
       ),
-      child: Row(
-        children: <Widget>[
-          Text(AppStrings.sortLabel, style: Theme.of(context).textTheme.bodySmall),
-          responsive.horizontalGap(AppDimens.spaceSm),
-          Expanded(
-            child: Wrap(
-              spacing: responsive.width(AppDimens.spaceSm),
-              children: <Widget>[
-                for (final option in HoldingSort.values)
-                  ChoiceChip(
-                    label: Text(_labelOf(option)),
-                    selected: sort == option,
-                    onSelected: (bool selected) {
-                      if (!selected) return;
-                      context.read<HoldingsBloc>().add(HoldingsSortChanged(option));
-                    },
-                  ),
-              ],
-            ),
-          ),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            for (final option in HoldingSort.values) ...<Widget>[
+              ChoiceChip(
+                label: Text(_labelOf(option)),
+                selected: sort == option,
+                onSelected: (bool selected) {
+                  if (!selected) return;
+                  context.read<HoldingsBloc>().add(HoldingsSortChanged(option));
+                },
+              ),
+              if (option != HoldingSort.values.last)
+                responsive.horizontalGap(AppDimens.spaceSm),
+            ],
+          ],
+        ),
       ),
     );
   }
