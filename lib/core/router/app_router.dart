@@ -7,6 +7,8 @@ import '../../features/portfolio/presentation/pages/confirmation/confirmation_pa
 import '../../features/portfolio/presentation/pages/holdings/holdings_page.dart';
 import '../../features/portfolio/presentation/pages/orders/orders_page.dart';
 import '../../features/portfolio/presentation/pages/ticket/ticket_page.dart';
+import '../../features/profile/presentation/pages/profile_info_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/stockdetail/presentation/pages/stock_detail_page.dart';
 import '../../features/watchlist/presentation/pages/watchlists/watchlists_page.dart';
 import 'app_routes.dart';
@@ -62,12 +64,29 @@ abstract final class AppRouter {
                   ),
                 ],
               ),
+              StatefulShellBranch(
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: AppRoutes.profile,
+                    builder: (BuildContext context, GoRouterState state) => const ProfilePage(),
+                  ),
+                ],
+              ),
             ],
           ),
           GoRoute(
-            path: AppRoutes.stockDetailPattern,
+            path: AppRoutes.profileInfoPattern,
             builder: (BuildContext context, GoRouterState state) =>
-                StockDetailPage(symbol: state.pathParameters['symbol']!),
+                ProfileInfoPage(slug: state.pathParameters['slug']!),
+          ),
+          GoRoute(
+            path: AppRoutes.stockDetailPattern,
+            builder: (BuildContext context, GoRouterState state) {
+              final symbol = state.pathParameters['symbol']!;
+              // Keyed by symbol so a different stock builds a fresh page instead
+              // of reusing the previous stock's subscription and header.
+              return StockDetailPage(key: ValueKey<String>(symbol), symbol: symbol);
+            },
           ),
           GoRoute(
             path: AppRoutes.ticketPattern,

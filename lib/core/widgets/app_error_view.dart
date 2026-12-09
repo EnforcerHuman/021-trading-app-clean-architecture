@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_dimens.dart';
 import '../constants/app_strings.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/app_responsive.dart';
 
 /// Shows a failure message with a retry action.
@@ -32,7 +32,7 @@ class AppErrorView extends StatelessWidget {
             Icon(
               Icons.error_outline,
               size: responsive.square(AppDimens.iconMd * 2),
-              color: AppColors.loss,
+              color: context.palette.loss,
             ),
             responsive.verticalGap(AppDimens.spaceMd),
             Text(

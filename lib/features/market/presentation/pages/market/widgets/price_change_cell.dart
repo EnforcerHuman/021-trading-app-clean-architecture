@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/entities/money.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/widgets/flash_price_text.dart';
 import '../../../../domain/entities/quote.dart';
 
@@ -18,16 +18,16 @@ class PriceChangeCell extends StatelessWidget {
   /// The quote to render.
   final Quote quote;
 
-  static const TextStyle _numericStyle = TextStyle(
-    fontSize: AppDimens.fontNumeric,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-  );
+  static TextStyle _numericStyle(AppPalette palette) => TextStyle(
+        fontSize: AppDimens.fontNumeric,
+        fontWeight: FontWeight.w700,
+        color: palette.textPrimary,
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      );
 
   @override
   Widget build(BuildContext context) {
-    final changeColor = AppColors.forChange(quote.change);
+    final changeColor = context.palette.forChange(quote.change);
     final textTheme = Theme.of(context).textTheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -36,7 +36,7 @@ class PriceChangeCell extends StatelessWidget {
         FlashPriceText(
           price: quote.lastTradedPrice,
           direction: quote.direction,
-          style: _numericStyle,
+          style: _numericStyle(context.palette),
         ),
         Text(
           '${quote.change.format(withSign: true)}  '

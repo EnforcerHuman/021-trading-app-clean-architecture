@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../domain/entities/trade_order.dart';
 import '../../../bloc/ticket_bloc.dart';
@@ -26,7 +26,7 @@ class TicketSideSelector extends StatelessWidget {
     return Container(
       padding: responsive.all(AppDimens.spaceXs),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: context.palette.surfaceMuted,
         borderRadius: BorderRadius.circular(AppDimens.radiusPill),
       ),
       child: Row(
@@ -35,16 +35,16 @@ class TicketSideSelector extends StatelessWidget {
             label: AppStrings.buy,
             icon: Icons.trending_up_rounded,
             isSelected: side == OrderSide.buy,
-            color: AppColors.gain,
-            tint: AppColors.gainTint,
+            color: context.palette.gain,
+            tint: context.palette.gainTint,
             onTap: () => _select(context, OrderSide.buy),
           ),
           _SideButton(
             label: AppStrings.sell,
             icon: Icons.trending_down_rounded,
             isSelected: side == OrderSide.sell,
-            color: AppColors.loss,
-            tint: AppColors.lossTint,
+            color: context.palette.loss,
+            tint: context.palette.lossTint,
             onTap: () => _select(context, OrderSide.sell),
           ),
         ],
@@ -97,13 +97,13 @@ class _SideButton extends StatelessWidget {
               Icon(
                 icon,
                 size: responsive.square(AppDimens.iconMd),
-                color: isSelected ? color : AppColors.textSecondary,
+                color: isSelected ? color : context.palette.textSecondary,
               ),
               responsive.horizontalGap(AppDimens.spaceXs),
               Text(
                 label,
                 style: textTheme.labelMedium?.copyWith(
-                  color: isSelected ? color : AppColors.textSecondary,
+                  color: isSelected ? color : context.palette.textSecondary,
                   fontWeight: FontWeight.w700,
                 ),
               ),

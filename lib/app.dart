@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/constants/app_strings.dart';
 import 'core/di/injection.dart';
+import 'core/storage/app_storage.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_cubit.dart';
 import 'features/market/presentation/bloc/market_bloc.dart';
 import 'features/market/presentation/bloc/market_event.dart';
 import 'features/portfolio/presentation/bloc/wallet_bloc.dart';
@@ -17,10 +20,13 @@ import 'features/portfolio/presentation/bloc/wallet_event.dart';
 /// ticket and the app bar all read the same live values.
 class TradingApp extends StatelessWidget {
   /// Creates the app.
-  const TradingApp({required this.router, super.key});
+  const TradingApp({required this.router, required this.themeCubit, super.key});
 
   /// Router built by `AppRouter.create`.
   final GoRouter router;
+
+  /// Brightness choice, restored from storage before the app starts.
+  final ThemeCubit themeCubit;
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +39,18 @@ class TradingApp extends StatelessWidget {
           create: (BuildContext context) => getIt<WalletBloc>()..add(const WalletStarted()),
         ),
       ],
-      child: MaterialApp.router(
-        title: AppStrings.appTitle,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        routerConfig: router,
+      child: BlocProvider<ThemeCubit>.value(
+        value: themeCubit,
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (BuildContext context, ThemeMode mode) => MaterialApp.router(
+            title: AppStrings.appTitle,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: mode,
+            routerConfig: router,
+          ),
+        ),
       ),
     );
   }

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../domain/market_limits.dart';
 import '../../../bloc/market_bloc.dart';
@@ -37,7 +37,7 @@ class TickRateControl extends StatelessWidget {
           vertical: AppDimens.spaceXs,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
+          color: context.palette.surfaceMuted,
           borderRadius: BorderRadius.circular(AppDimens.radiusPill),
         ),
         child: Row(
@@ -45,13 +45,13 @@ class TickRateControl extends StatelessWidget {
             Icon(
               Icons.bolt_rounded,
               size: responsive.square(AppDimens.iconSm),
-              color: isStress ? AppColors.brand : AppColors.textSecondary,
+              color: isStress ? context.palette.brand : context.palette.textSecondary,
             ),
             responsive.horizontalGap(AppDimens.spaceXs),
             Text(
               AppStrings.feedRate(tickRate),
               style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),

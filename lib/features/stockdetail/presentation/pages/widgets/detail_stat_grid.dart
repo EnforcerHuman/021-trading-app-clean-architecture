@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_dimens.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/utils/app_responsive.dart';
 
 /// One label above one value, laid out three to a row.
@@ -33,7 +33,7 @@ class DetailStatGrid extends StatelessWidget {
                               Text(
                                 stats[start + offset].$1,
                                 style: textTheme.bodySmall
-                                    ?.copyWith(color: AppColors.textSecondary),
+                                    ?.copyWith(color: context.palette.textSecondary),
                               ),
                               Text(
                                 stats[start + offset].$2,

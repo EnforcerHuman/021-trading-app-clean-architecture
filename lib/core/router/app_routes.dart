@@ -15,6 +15,15 @@ abstract final class AppRoutes {
   /// Orders tab.
   static const String orders = '/orders';
 
+  /// Profile tab.
+  static const String profile = '/profile';
+
+  /// One of the profile's honest info screens.
+  static String profileInfo(String slug) => '/profile/info/$slug';
+
+  /// Pattern matching [profileInfo].
+  static const String profileInfoPattern = '/profile/info/:slug';
+
   /// Stock detail for one symbol.
   static String stockDetail(String symbol) => '/stock/$symbol';
 

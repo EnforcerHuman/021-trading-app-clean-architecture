@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/utils/app_responsive.dart';
 import '../bloc/wallet_bloc.dart';
 import '../bloc/wallet_state.dart';
@@ -25,7 +25,7 @@ class WalletBalanceText extends StatelessWidget {
               vertical: AppDimens.spaceXs,
             ),
             decoration: BoxDecoration(
-              color: AppColors.brandTint,
+              color: context.palette.brandTint,
               borderRadius: BorderRadius.circular(AppDimens.radiusPill),
             ),
             child: Row(
@@ -34,13 +34,13 @@ class WalletBalanceText extends StatelessWidget {
                 Icon(
                   Icons.account_balance_wallet_outlined,
                   size: responsive.square(AppDimens.iconSm),
-                  color: AppColors.brand,
+                  color: context.palette.brand,
                 ),
                 responsive.horizontalGap(AppDimens.spaceXs),
                 Text(
                   AppStrings.walletAmount(wallet.balance.format()),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.brand,
+                        color: context.palette.brand,
                         fontWeight: FontWeight.w700,
                       ),
                 ),

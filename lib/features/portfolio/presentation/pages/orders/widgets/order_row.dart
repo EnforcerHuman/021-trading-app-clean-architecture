@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../../core/utils/date_formatting.dart';
 import '../../../../domain/entities/trade_order.dart';
@@ -21,7 +21,7 @@ class OrderRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final isBuy = order.side == OrderSide.buy;
-    final sideColor = isBuy ? AppColors.gain : AppColors.loss;
+    final sideColor = isBuy ? context.palette.gain : context.palette.loss;
 
     return SizedBox(
       height: responsive.height(AppDimens.rowHeight),
@@ -35,7 +35,7 @@ class OrderRow extends StatelessWidget {
                 vertical: AppDimens.spaceXxs,
               ),
               decoration: BoxDecoration(
-                color: isBuy ? AppColors.gainTint : AppColors.lossTint,
+                color: isBuy ? context.palette.gainTint : context.palette.lossTint,
                 borderRadius: BorderRadius.circular(AppDimens.radiusPill),
               ),
               child: Text(

@@ -16,6 +16,9 @@ abstract final class AppStorage {
   /// Key the portfolio document is stored under.
   static const String portfolioKey = 'portfolio_v1';
 
+  /// Key the chosen theme mode is stored under.
+  static const String themeModeKey = 'theme_mode_v1';
+
   /// Opens the box, or returns it when it is already open.
   static Future<Box<dynamic>> openBox() async {
     if (Hive.isBoxOpen(boxName)) return Hive.box<dynamic>(boxName);

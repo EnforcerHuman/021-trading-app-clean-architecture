@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/router/app_routes.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../../core/utils/date_formatting.dart';
 import '../../../../domain/entities/trade_order.dart';
@@ -30,11 +30,11 @@ class ConfirmationSummary extends StatelessWidget {
         Center(
           child: Container(
             padding: responsive.all(AppDimens.spaceMd),
-            decoration: const BoxDecoration(color: AppColors.gainTint, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: context.palette.gainTint, shape: BoxShape.circle),
             child: Icon(
               Icons.check_rounded,
               size: responsive.square(AppDimens.iconMd * 1.8),
-              color: AppColors.gain,
+              color: context.palette.gain,
             ),
           ),
         ),

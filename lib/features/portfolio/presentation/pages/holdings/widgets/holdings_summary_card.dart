@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/entities/money.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../domain/entities/holdings_summary.dart';
 
@@ -25,7 +25,7 @@ class HoldingsSummaryCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final profitLoss = summary.profitLoss;
-    final profitLossColor = AppColors.forChange(profitLoss);
+    final profitLossColor = context.palette.forChange(profitLoss);
 
     return Padding(
       padding: responsive.padding(

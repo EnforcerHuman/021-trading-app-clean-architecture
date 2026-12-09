@@ -8,17 +8,19 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/entities/money.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/utils/app_responsive.dart';
 import '../../../market/domain/entities/quote.dart';
 import '../../../market/presentation/bloc/market_bloc.dart';
 import '../../../market/presentation/bloc/market_state.dart';
-import '../../domain/candle_builder.dart';
+import '../../domain/entities/chart_range.dart';
 import '../../domain/entities/candle.dart';
 import '../../domain/entities/stock_fundamentals.dart';
+import '../../domain/price_series_builder.dart';
 import 'widgets/detail_action_bar.dart';
 import 'widgets/detail_performance_block.dart';
 import 'widgets/detail_stat_grid.dart';
+import 'widgets/detail_tab_content.dart';
 import 'widgets/detail_tab_strip.dart';
 import 'widgets/detail_timeframe_row.dart';
 import 'widgets/stock_detail_chart.dart';
@@ -47,6 +49,9 @@ class _StockDetailPageState extends State<StockDetailPage> {
   Quote? _quote;
   late final String _name;
   bool _collapsed = false;
+  ChartRange _range = ChartRange.oneDay;
+  ChartType _type = ChartType.candle;
+  int _tab = 0;
   bool _insightsOpen = false;
 
   @override
@@ -111,37 +116,72 @@ class _StockDetailPageState extends State<StockDetailPage> {
 
   Money get _lastPrice => _quote?.lastTradedPrice ?? const Money.zero();
 
-  /// Session volume, the sum of the generated per-tick volumes.
+  /// Session volume: the sum of the volumes behind the 1D bars, so the figure
+  /// and the bars can never disagree.
   int get _sessionVolume {
-    var total = 0;
-    for (var index = 0; index < _prices.length; index++) {
-      total += volumeForTick(index, _prices[index], 0);
-    }
-    return total;
+    final candles = _dayCandles;
+    return candles.fold<int>(0, (int total, Candle candle) => total + candle.volume);
   }
 
-  Money get _vwap => Money.fromPaise(vwapOf(_prices));
+  List<Candle> get _dayCandles => withLivePrice(
+        buildPriceSeries(
+          symbol: widget.symbol,
+          range: ChartRange.oneDay,
+          previousClose: _previousClose.paise,
+          lastPrice: _lastPrice.paise,
+          fundamentals: _fundamentals,
+        ),
+        _lastPrice.paise,
+      );
+
+  /// Volume-weighted average of the 1D closes, which keeps it inside the day's
+  /// low and high by construction.
+  Money get _vwap {
+    final candles = _dayCandles;
+    var weighted = 0;
+    var shares = 0;
+    for (final candle in candles) {
+      weighted += candle.close * candle.volume;
+      shares += candle.volume;
+    }
+    if (shares == 0) return _lastPrice;
+    return Money.fromPaise((weighted / shares).round());
+  }
 
   Money get _sessionLow {
-    if (_prices.isEmpty) return _lastPrice;
-    return Money.fromPaise(_prices.reduce((int a, int b) => a < b ? a : b));
+    final candles = _dayCandles;
+    if (candles.isEmpty) return _lastPrice;
+    return Money.fromPaise(
+      candles.map((Candle c) => c.low).reduce((int a, int b) => a < b ? a : b),
+    );
   }
 
   Money get _sessionHigh {
-    if (_prices.isEmpty) return _lastPrice;
-    return Money.fromPaise(_prices.reduce((int a, int b) => a > b ? a : b));
+    final candles = _dayCandles;
+    if (candles.isEmpty) return _lastPrice;
+    return Money.fromPaise(
+      candles.map((Candle c) => c.high).reduce((int a, int b) => a > b ? a : b),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final quote = _quote;
-    final candles = buildCandles(
-      _prices,
-      ticksPerCandle: ticksPerCandleFor(_prices.length),
-    );
+    final fundamentals = _fundamentals;
+    final dayCandles = _dayCandles;
+    final series = _range == ChartRange.oneDay
+        ? dayCandles
+        : buildPriceSeries(
+            symbol: widget.symbol,
+            range: _range,
+            previousClose: _previousClose.paise,
+            lastPrice: _lastPrice.paise,
+            fundamentals: fundamentals,
+          );
+    final candles = _range.isIntraday ? withLivePrice(series, _lastPrice.paise) : series;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.palette.surface,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -161,14 +201,14 @@ class _StockDetailPageState extends State<StockDetailPage> {
                     ),
                     child: Stack(
                       children: <Widget>[
-                        StockDetailChart(candles: candles),
+                        StockDetailChart(candles: candles, type: _type),
                         Positioned(
                           right: 0,
                           bottom: 0,
                           child: IconButton(
                             onPressed: () => _showExpandedChart(candles),
                             icon: const Icon(Icons.open_in_full, size: AppDimens.iconSm),
-                            color: AppColors.textSecondary,
+                            color: context.palette.textSecondary,
                             tooltip: 'Expand chart',
                           ),
                         ),
@@ -180,18 +220,34 @@ class _StockDetailPageState extends State<StockDetailPage> {
                     padding: EdgeInsets.symmetric(
                       horizontal: AppResponsive.of(context).width(AppDimens.spaceLg),
                     ),
-                    child: const DetailTimeframeRow(selected: 0),
+                    child: DetailTimeframeRow(
+                      selected: _range,
+                      type: _type,
+                      onRangeSelected: (ChartRange range) => setState(() => _range = range),
+                      onTypeSelected: (ChartType type) => setState(() => _type = type),
+                    ),
                   ),
                   SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceSm)),
-                  const DetailTabStrip(),
+                  DetailTabStrip(
+                    selected: _tab,
+                    onSelected: (int index) => setState(() => _tab = index),
+                  ),
                   Padding(
                     padding: EdgeInsets.all(AppResponsive.of(context).width(AppDimens.spaceLg)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        _buildInsightsRow(),
+                        if (_tab == 0) _buildInsightsRow(),
+                        if (_tab != 0)
+                          DetailTabContent(
+                            tab: _tab,
+                            symbol: widget.symbol,
+                            candles: candles,
+                            lastPrice: _lastPrice,
+                          ),
                         SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceXl)),
-                        DetailPerformanceBlock(
+                        if (_tab == 0)
+                          DetailPerformanceBlock(
                           low: _sessionLow,
                           high: _sessionHigh,
                           lastPrice: _lastPrice,
@@ -199,7 +255,8 @@ class _StockDetailPageState extends State<StockDetailPage> {
                           weekHigh: Money.fromPaise(_fundamentals.weekHigh),
                         ),
                         SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceXl)),
-                        DetailStatGrid(
+                        if (_tab == 0)
+                          DetailStatGrid(
                           stats: <(String, String)>[
                             (AppStrings.openLabel, _sessionOpen.format()),
                             (AppStrings.previousCloseLabel, _previousClose.format()),
@@ -234,8 +291,10 @@ class _StockDetailPageState extends State<StockDetailPage> {
     );
   }
 
-  Money get _sessionOpen =>
-      _prices.isEmpty ? _lastPrice : Money.fromPaise(_prices.first);
+  Money get _sessionOpen {
+    final candles = _dayCandles;
+    return candles.isEmpty ? _lastPrice : Money.fromPaise(candles.first.open);
+  }
 
   void _notice(String message) {
     ScaffoldMessenger.of(context)
@@ -247,7 +306,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) => Dialog.fullscreen(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.palette.surface,
         child: SafeArea(
           child: Column(
             children: <Widget>[
@@ -284,23 +343,37 @@ class _StockDetailPageState extends State<StockDetailPage> {
     return '$buffer$rest,$last3';
   }
 
+  /// A short, derived line for the insights row. Labelled as demo data because
+  /// it is computed from the generated series, not from a research service.
+  String _insightsText() {
+    final candles = _dayCandles;
+    if (candles.isEmpty) return AppStrings.aiInsightsUnavailable;
+    final closes = candles.map((Candle c) => c.close).toList();
+    final window = closes.length <= 20 ? closes : closes.sublist(closes.length - 20);
+    final average = (window.fold<int>(0, (int a, int b) => a + b) / window.length).round();
+    final gap = average == 0 ? 0 : ((_lastPrice.paise - average) * 100 / average).round();
+    final side = gap >= 0 ? 'above' : 'below';
+    return 'Demo data: the price is ${gap.abs()}% $side its 20 candle average on the '
+        '${_range.label} range, and the session VWAP is ${_vwap.format()}.';
+  }
+
   List<Widget> _headerIcons() => <Widget>[
         IconButton(
           onPressed: () => context.go(AppRoutes.orders),
           icon: const Icon(Icons.access_time, size: AppDimens.iconMd),
-          color: AppColors.textPrimary,
+          color: context.palette.textPrimary,
           tooltip: AppStrings.tabOrders,
         ),
         IconButton(
           onPressed: () => _notice(AppStrings.bookmarkUnavailable),
           icon: const Icon(Icons.bookmark_border, size: AppDimens.iconMd),
-          color: AppColors.textPrimary,
+          color: context.palette.textPrimary,
           tooltip: AppStrings.bookmarkUnavailable,
         ),
         IconButton(
           onPressed: () => context.go(AppRoutes.market),
           icon: const Icon(Icons.search, size: AppDimens.iconMd),
-          color: AppColors.textPrimary,
+          color: context.palette.textPrimary,
           tooltip: AppStrings.tabMarket,
         ),
       ];
@@ -315,14 +388,14 @@ class _StockDetailPageState extends State<StockDetailPage> {
         padding: EdgeInsets.all(responsive.width(AppDimens.spaceLg)),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: context.palette.divider),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
               children: <Widget>[
-                const Icon(Icons.auto_awesome, size: AppDimens.iconMd, color: AppColors.brand),
+                Icon(Icons.auto_awesome, size: AppDimens.iconMd, color: context.palette.brand),
                 SizedBox(width: responsive.width(AppDimens.spaceMd)),
                 Text(
                   AppStrings.aiInsightsLabel,
@@ -332,7 +405,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
                 Icon(
                   _insightsOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                   size: AppDimens.iconMd,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
               ],
             ),
@@ -340,7 +413,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
               SizedBox(height: responsive.height(AppDimens.spaceMd)),
               Text(
                 AppStrings.aiInsightsUnavailable,
-                style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                style: textTheme.bodySmall?.copyWith(color: context.palette.textSecondary),
               ),
             ],
           ],
@@ -353,7 +426,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
     final responsive = AppResponsive.of(context);
     final textTheme = Theme.of(context).textTheme;
     final changeColour =
-        quote == null ? AppColors.textSecondary : AppColors.forChange(quote.change);
+        quote == null ? context.palette.textSecondary : context.palette.forChange(quote.change);
     final changeText = quote == null
         ? AppStrings.waitingForFeed
         : '${quote.change.format(withSign: true)} '
@@ -367,7 +440,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
             IconButton(
               onPressed: () => context.pop(),
               icon: const Icon(Icons.arrow_back, size: AppDimens.iconMd),
-              color: AppColors.textPrimary,
+              color: context.palette.textPrimary,
             ),
             Expanded(
               child: Column(
@@ -407,7 +480,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
               IconButton(
                 onPressed: () => context.pop(),
                 icon: const Icon(Icons.arrow_back, size: AppDimens.iconMd),
-                color: AppColors.textPrimary,
+                color: context.palette.textPrimary,
               ),
               Expanded(
                 child: Row(
@@ -471,7 +544,7 @@ class _ExchangeTag extends StatelessWidget {
         vertical: AppDimens.spaceXxs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: context.palette.surfaceMuted,
         borderRadius: BorderRadius.circular(AppDimens.radiusSm),
       ),
       child: Text(
@@ -479,7 +552,7 @@ class _ExchangeTag extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .labelSmall
-            ?.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+            ?.copyWith(color: context.palette.textSecondary, fontWeight: FontWeight.w600),
       ),
     );
   }

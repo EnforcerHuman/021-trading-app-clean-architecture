@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/entities/money.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../domain/entities/position.dart';
 
@@ -19,12 +19,12 @@ class HoldingRow extends StatelessWidget {
   /// Called when the row is tapped; opens the trade ticket for the symbol.
   final VoidCallback onTap;
 
-  static const TextStyle _numericStyle = TextStyle(
-    fontSize: AppDimens.fontNumeric,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-  );
+  static TextStyle _numericStyle(AppPalette palette) => TextStyle(
+        fontSize: AppDimens.fontNumeric,
+        fontWeight: FontWeight.w700,
+        color: palette.textPrimary,
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class HoldingRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final profitLoss = position.profitLoss;
-    final profitLossColor = AppColors.forChange(profitLoss);
+    final profitLossColor = context.palette.forChange(profitLoss);
 
     return InkWell(
       onTap: onTap,
@@ -67,7 +67,7 @@ class HoldingRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text(position.currentValue.format(), style: _numericStyle),
+                    Text(position.currentValue.format(), style: _numericStyle(context.palette)),
                     Text(
                       position.lastTradedPrice.format(),
                       style: textTheme.bodySmall?.copyWith(
@@ -86,7 +86,7 @@ class HoldingRow extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       profitLoss.format(withSign: true),
-                      style: _numericStyle.copyWith(color: profitLossColor),
+                      style: _numericStyle(context.palette).copyWith(color: profitLossColor),
                     ),
                     Text(
                       Money.formatBasisPoints(position.profitLossBasisPoints),

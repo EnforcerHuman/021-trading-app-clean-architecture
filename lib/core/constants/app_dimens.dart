@@ -85,6 +85,9 @@ abstract final class AppDimens {
   /// How long the flash takes to fade back to transparent.
   static const int flashFadeMs = 120;
 
+  /// Diameter of the avatar on the profile screen.
+  static const double profileAvatarSize = 56;
+
   /// Height of the candlestick chart on the stock detail screen.
   static const double detailChartHeight = 200;
 

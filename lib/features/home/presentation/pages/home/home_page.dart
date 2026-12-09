@@ -22,6 +22,7 @@ class HomePage extends StatelessWidget {
     AppStrings.tabMarket,
     AppStrings.tabHoldings,
     AppStrings.tabOrders,
+    AppStrings.tabProfile,
   ];
 
   @override
@@ -65,6 +66,11 @@ class HomePage extends StatelessWidget {
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long_rounded),
             label: AppStrings.tabOrders,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: AppStrings.tabProfile,
           ),
         ],
       ),

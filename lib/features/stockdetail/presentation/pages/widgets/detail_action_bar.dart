@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_dimens.dart';
 import '../../../../../core/constants/app_strings.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/utils/app_responsive.dart';
 
 /// The pinned SIP, Sell and Buy bar at the bottom of the stock detail screen.
@@ -31,16 +31,16 @@ class DetailActionBar extends StatelessWidget {
     final responsive = AppResponsive.of(context);
     return Container(
       padding: EdgeInsets.all(responsive.width(AppDimens.spaceLg)),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.divider)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(top: BorderSide(color: context.palette.divider)),
       ),
       child: Row(
         children: <Widget>[
           _ActionButton(
             label: AppStrings.sipLabel,
-            background: AppColors.surface,
-            foreground: AppColors.textPrimary,
+            background: context.palette.surface,
+            foreground: context.palette.textPrimary,
             bordered: true,
             expand: false,
             onPressed: onSip,
@@ -49,8 +49,8 @@ class DetailActionBar extends StatelessWidget {
           Expanded(
             child: _ActionButton(
               label: AppStrings.sell,
-              background: AppColors.loss,
-              foreground: AppColors.surface,
+              background: context.palette.loss,
+              foreground: context.palette.surface,
               onPressed: onSell,
             ),
           ),
@@ -58,8 +58,8 @@ class DetailActionBar extends StatelessWidget {
           Expanded(
             child: _ActionButton(
               label: AppStrings.buy,
-              background: AppColors.gain,
-              foreground: AppColors.surface,
+              background: context.palette.gain,
+              foreground: context.palette.surface,
               onPressed: onBuy,
             ),
           ),
@@ -99,7 +99,7 @@ class _ActionButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: responsive.width(AppDimens.spaceLg)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-            side: bordered ? const BorderSide(color: AppColors.divider) : BorderSide.none,
+            side: bordered ? BorderSide(color: context.palette.divider) : BorderSide.none,
           ),
         ),
         child: Text(

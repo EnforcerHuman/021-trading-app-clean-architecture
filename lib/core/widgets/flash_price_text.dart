@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_dimens.dart';
 import '../entities/money.dart';
 import '../entities/price_direction.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/app_responsive.dart';
 
 /// Shows a price and flashes a tinted background when the value changes.
@@ -54,8 +54,8 @@ class _FlashPriceTextState extends State<FlashPriceText> {
   void _startFlash() {
     _flashTimer?.cancel();
     final color = switch (widget.direction) {
-      PriceDirection.up => AppColors.gainFlash,
-      PriceDirection.down => AppColors.lossFlash,
+      PriceDirection.up => context.palette.gainFlash,
+      PriceDirection.down => context.palette.lossFlash,
       PriceDirection.flat => Colors.transparent,
     };
     setState(() => _flash = color);

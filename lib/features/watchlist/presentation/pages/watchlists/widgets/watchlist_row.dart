@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../../core/widgets/sparkline.dart';
 import '../../../../../market/domain/entities/quote.dart';
@@ -78,9 +78,9 @@ class _WatchlistRowState extends State<WatchlistRow> {
   /// line and the number never disagree.
   Color get _sparkColor {
     final quote = _quote;
-    if (quote != null) return AppColors.forChange(quote.change);
-    if (_prices.length < 2) return AppColors.flat;
-    return _prices.last >= _prices.first ? AppColors.gain : AppColors.loss;
+    if (quote != null) return context.palette.forChange(quote.change);
+    if (_prices.length < 2) return context.palette.flat;
+    return _prices.last >= _prices.first ? context.palette.gain : context.palette.loss;
   }
 
   @override

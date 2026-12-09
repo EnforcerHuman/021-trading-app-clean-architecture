@@ -8,7 +8,7 @@ import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/entities/money.dart';
 import '../../../../../../core/router/app_routes.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../../core/widgets/app_error_view.dart';
 import '../../../../../../core/widgets/app_loading_view.dart';
@@ -78,7 +78,7 @@ class _TicketBody extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final isBuy = ready.side == OrderSide.buy;
-    final actionColor = isBuy ? AppColors.gain : AppColors.loss;
+    final actionColor = isBuy ? context.palette.gain : context.palette.loss;
     return Column(
       children: <Widget>[
         Expanded(
@@ -97,7 +97,7 @@ class _TicketBody extends StatelessWidget {
                 responsive.verticalGap(AppDimens.spaceMd),
                 Text(
                   ready.submitError!,
-                  style: textTheme.bodySmall?.copyWith(color: AppColors.loss),
+                  style: textTheme.bodySmall?.copyWith(color: context.palette.loss),
                 ),
               ],
             ],
@@ -118,7 +118,7 @@ class _TicketBody extends StatelessWidget {
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: actionColor,
-                disabledBackgroundColor: AppColors.surfaceMuted,
+                disabledBackgroundColor: context.palette.surfaceMuted,
                 foregroundColor: colorScheme.onPrimary,
                 disabledForegroundColor: colorScheme.onSurfaceVariant,
                 shape: const StadiumBorder(),
@@ -154,13 +154,13 @@ class _ExchangeTag extends StatelessWidget {
         vertical: AppDimens.spaceXxs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: context.palette.surfaceMuted,
         borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusSm)),
       ),
       child: Text(
         AppStrings.exchangeTag,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: context.palette.textSecondary,
               fontWeight: FontWeight.w600,
             ),
       ),
@@ -216,7 +216,7 @@ class _PriceCardState extends State<_PriceCard> {
     final colorScheme = Theme.of(context).colorScheme;
     final quote = _quote;
     final price = quote?.lastTradedPrice ?? widget.ready.lastTradedPrice;
-    final changeColor = quote == null ? AppColors.flat : AppColors.forChange(quote.change);
+    final changeColor = quote == null ? context.palette.flat : context.palette.forChange(quote.change);
     return Container(
       padding: responsive.all(AppDimens.cardPadding),
       decoration: BoxDecoration(
@@ -325,13 +325,13 @@ class _OrderPanel extends StatelessWidget {
                   vertical: AppDimens.spaceXs,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.brandTint,
+                  color: context.palette.brandTint,
                   borderRadius: BorderRadius.circular(AppDimens.radiusPill),
                 ),
                 child: Text(
                   AppStrings.marketOrderType,
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.brand,
+                    color: context.palette.brand,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

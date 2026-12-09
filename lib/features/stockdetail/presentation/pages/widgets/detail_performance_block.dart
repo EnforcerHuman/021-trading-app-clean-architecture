@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_dimens.dart';
 import '../../../../../core/constants/app_strings.dart';
 import '../../../../../core/entities/money.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/utils/app_responsive.dart';
 
 /// The day's low-to-high block, with a marker showing where the price sits.
@@ -57,7 +57,7 @@ class DetailPerformanceBlock extends StatelessWidget {
               style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             SizedBox(width: responsive.width(AppDimens.spaceSm)),
-            const Icon(Icons.info_outline, size: AppDimens.iconSm, color: AppColors.textSecondary),
+            Icon(Icons.info_outline, size: AppDimens.iconSm, color: context.palette.textSecondary),
           ],
         ),
         SizedBox(height: responsive.width(AppDimens.spaceMd)),
@@ -100,7 +100,7 @@ class _LabelledValue extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          style: textTheme.bodySmall?.copyWith(color: context.palette.textSecondary),
         ),
         Text(
           value.format(),
@@ -135,7 +135,7 @@ class _RangeTrack extends StatelessWidget {
                 child: Container(
                   height: responsive.square(AppDimens.rangeTrackHeight),
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
+                    color: context.palette.divider,
                     borderRadius: BorderRadius.circular(AppDimens.radiusPill),
                   ),
                 ),
@@ -144,7 +144,7 @@ class _RangeTrack extends StatelessWidget {
                 left: usable * fraction,
                 child: CustomPaint(
                   size: Size(markerSize, markerSize),
-                  painter: _MarkerPainter(),
+                  painter: _MarkerPainter(colour: context.palette.textPrimary),
                 ),
               ),
             ],
@@ -157,6 +157,10 @@ class _RangeTrack extends StatelessWidget {
 
 /// The little triangle that sits on the track.
 class _MarkerPainter extends CustomPainter {
+  const _MarkerPainter({required this.colour});
+
+  final Color colour;
+
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path()
@@ -164,9 +168,9 @@ class _MarkerPainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(path, Paint()..color = AppColors.textPrimary);
+    canvas.drawPath(path, Paint()..color = colour);
   }
 
   @override
-  bool shouldRepaint(_MarkerPainter oldDelegate) => false;
+  bool shouldRepaint(_MarkerPainter oldDelegate) => oldDelegate.colour != colour;
 }

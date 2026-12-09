@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/app.dart';
 import 'package:trading_app/core/di/injection.dart';
 import 'package:trading_app/core/router/app_router.dart';
+import 'package:trading_app/core/theme/theme_cubit.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../helpers/hive_test_helper.dart';
 
@@ -21,7 +23,12 @@ void main() {
   testWidgets('the real app boots on the watchlists tab', (WidgetTester tester) async {
     await configureDependencies();
 
-    await tester.pumpWidget(TradingApp(router: AppRouter.create()));
+    await tester.pumpWidget(
+      TradingApp(
+        router: AppRouter.create(),
+        themeCubit: ThemeCubit(getIt<Box<dynamic>>()),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -35,7 +42,12 @@ void main() {
   ) async {
     await configureDependencies();
 
-    await tester.pumpWidget(TradingApp(router: AppRouter.create()));
+    await tester.pumpWidget(
+      TradingApp(
+        router: AppRouter.create(),
+        themeCubit: ThemeCubit(getIt<Box<dynamic>>()),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
