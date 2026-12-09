@@ -326,26 +326,15 @@ class _OrderPanel extends StatelessWidget {
           responsive.verticalGap(AppDimens.spaceMd),
           Divider(height: AppDimens.dividerThickness, color: colorScheme.outlineVariant),
           responsive.verticalGap(AppDimens.spaceSm),
+          // Plain text, not a chip: the order type is always market, so this line
+          // is a statement of fact and must not look like a control.
           Row(
             children: <Widget>[
               Text(AppStrings.orderTypeLabel, style: textTheme.bodySmall),
               const Spacer(),
-              Container(
-                padding: responsive.padding(
-                  horizontal: AppDimens.spaceMd,
-                  vertical: AppDimens.spaceXs,
-                ),
-                decoration: BoxDecoration(
-                  color: context.palette.brandTint,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-                ),
-                child: Text(
-                  AppStrings.marketOrderType,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: context.palette.brand,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              Text(
+                AppStrings.marketOrderType,
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ],
           ),
