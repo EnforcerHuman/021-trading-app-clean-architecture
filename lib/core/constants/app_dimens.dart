@@ -112,6 +112,9 @@ abstract final class AppDimens {
   /// Vertical padding inside a summary card.
   static const double cardPadding = 16;
 
+  /// Height of the quantity stepper on the trade ticket.
+  static const double stepperHeight = 48;
+
   /// Height of the price chart on the trade ticket.
   static const double chartHeight = 72;
 

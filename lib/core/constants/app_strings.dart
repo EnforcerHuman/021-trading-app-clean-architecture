@@ -79,6 +79,27 @@ abstract final class AppStrings {
   /// Placeholder shown where a value has not arrived yet.
   static const String emptyValue = '—';
 
+  /// Exchange tag shown next to the symbol.
+  static const String exchangeTag = 'NSE';
+
+  /// Short label for the quantity stepper.
+  static const String quantityShort = 'Qty';
+
+  /// Label for the order type row.
+  static const String orderTypeLabel = 'Order type';
+
+  /// The only order type the app places.
+  static const String marketOrderType = 'Market';
+
+  /// Label for the cash available to trade.
+  static const String availableMarginLabel = 'Available margin';
+
+  /// Call to action on the ticket, for the buy side.
+  static String buyFor(String symbol) => 'Buy $symbol';
+
+  /// Call to action on the ticket, for the sell side.
+  static String sellFor(String symbol) => 'Sell $symbol';
+
   /// Badge that marks a price as live rather than delayed.
   static const String liveBadge = 'LIVE';
 

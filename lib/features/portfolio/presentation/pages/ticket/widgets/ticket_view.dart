@@ -1,23 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
+import '../../../../../../core/entities/money.dart';
 import '../../../../../../core/router/app_routes.dart';
 import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../../core/widgets/app_error_view.dart';
 import '../../../../../../core/widgets/app_loading_view.dart';
+import '../../../../../../core/widgets/sparkline.dart';
+import '../../../../../market/domain/entities/quote.dart';
+import '../../../../../market/presentation/bloc/market_bloc.dart';
 import '../../../bloc/ticket_bloc.dart';
 import '../../../bloc/ticket_event.dart';
 import '../../../bloc/ticket_state.dart';
-import 'ticket_chart.dart';
+import '../../../../domain/entities/trade_order.dart';
 import 'ticket_quantity_field.dart';
 import 'ticket_side_selector.dart';
-import 'ticket_summary.dart';
 
-/// Body of the trade ticket.
+/// Body of the trade ticket, laid out like a broking app's order screen: the
+/// stock and its chart on top, the buy/sell switch, then the order panel, with
+/// the call to action pinned to the bottom of the screen.
 class TicketView extends StatelessWidget {
   /// Creates the view for [symbol].
   const TicketView({required this.symbol, super.key});
@@ -28,7 +35,21 @@ class TicketView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(AppStrings.ticketTitleFor(symbol))),
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.market),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: AppStrings.backToMarket,
+        ),
+        titleSpacing: 0,
+        title: Row(
+          children: <Widget>[
+            Text(symbol),
+            AppResponsive.of(context).horizontalGap(AppDimens.spaceSm),
+            const _ExchangeTag(),
+          ],
+        ),
+      ),
       body: BlocConsumer<TicketBloc, TicketState>(
         listenWhen: (TicketState previous, TicketState current) => current is TicketPlaced,
         listener: (BuildContext context, TicketState state) {
@@ -55,34 +76,64 @@ class _TicketBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final responsive = AppResponsive.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return ListView(
-      padding: responsive.all(AppDimens.spaceLg),
+    final colorScheme = Theme.of(context).colorScheme;
+    final isBuy = ready.side == OrderSide.buy;
+    final actionColor = isBuy ? AppColors.gain : AppColors.loss;
+    return Column(
       children: <Widget>[
-        _PriceCard(ready: ready),
-        responsive.verticalGap(AppDimens.spaceLg),
-        TicketSideSelector(side: ready.side),
-        responsive.verticalGap(AppDimens.spaceLg),
-        TicketQuantityField(
-          quantityText: ready.quantityText,
-          errorText: ready.quantityError,
-        ),
-        responsive.verticalGap(AppDimens.spaceLg),
-        TicketSummary(ready: ready),
-        if (ready.submitError != null) ...<Widget>[
-          responsive.verticalGap(AppDimens.spaceMd),
-          Text(
-            ready.submitError!,
-            style: textTheme.bodySmall?.copyWith(color: AppColors.loss),
+        Expanded(
+          child: ListView(
+            padding: responsive.padding(
+              horizontal: AppDimens.spaceLg,
+              vertical: AppDimens.spaceMd,
+            ),
+            children: <Widget>[
+              _PriceCard(ready: ready),
+              responsive.verticalGap(AppDimens.spaceLg),
+              TicketSideSelector(side: ready.side),
+              responsive.verticalGap(AppDimens.spaceLg),
+              _OrderPanel(ready: ready),
+              if (ready.submitError != null) ...<Widget>[
+                responsive.verticalGap(AppDimens.spaceMd),
+                Text(
+                  ready.submitError!,
+                  style: textTheme.bodySmall?.copyWith(color: AppColors.loss),
+                ),
+              ],
+            ],
           ),
-        ],
-        responsive.verticalGap(AppDimens.spaceLg),
-        SizedBox(
-          height: responsive.height(AppDimens.buttonHeight),
-          child: FilledButton(
-            onPressed: ready.canSubmit
-                ? () => context.read<TicketBloc>().add(const TicketSubmitted())
-                : null,
-            child: Text(ready.isSubmitting ? AppStrings.placingOrder : AppStrings.placeOrder),
+        ),
+        Container(
+          padding: responsive.padding(
+            horizontal: AppDimens.spaceLg,
+            vertical: AppDimens.spaceMd,
+          ),
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
+          ),
+          child: SizedBox(
+            height: responsive.height(AppDimens.buttonHeight),
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: actionColor,
+                disabledBackgroundColor: AppColors.surfaceMuted,
+                foregroundColor: colorScheme.onPrimary,
+                disabledForegroundColor: colorScheme.onSurfaceVariant,
+                shape: const StadiumBorder(),
+              ),
+              onPressed: ready.canSubmit
+                  ? () => context.read<TicketBloc>().add(const TicketSubmitted())
+                  : null,
+              child: Text(
+                ready.isSubmitting
+                    ? AppStrings.placingOrder
+                    : isBuy
+                        ? AppStrings.buyFor(ready.symbol)
+                        : AppStrings.sellFor(ready.symbol),
+              ),
+            ),
           ),
         ),
       ],
@@ -90,18 +141,82 @@ class _TicketBody extends StatelessWidget {
   }
 }
 
-/// Symbol, live price, change and the recent price chart, all in one card.
-class _PriceCard extends StatelessWidget {
+/// Exchange badge shown next to the symbol in the app bar.
+class _ExchangeTag extends StatelessWidget {
+  const _ExchangeTag();
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = AppResponsive.of(context);
+    return Container(
+      padding: responsive.padding(
+        horizontal: AppDimens.spaceSm,
+        vertical: AppDimens.spaceXxs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusSm)),
+      ),
+      child: Text(
+        AppStrings.exchangeTag,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+    );
+  }
+}
+
+/// Price, change and the recent ticks, in one card.
+///
+/// The card follows the symbol's own stream, the same one the ticket bloc
+/// listens to, so the price, the change and the line are always the same tick.
+class _PriceCard extends StatefulWidget {
   const _PriceCard({required this.ready});
 
   final TicketReady ready;
+
+  @override
+  State<_PriceCard> createState() => _PriceCardState();
+}
+
+class _PriceCardState extends State<_PriceCard> {
+  final List<int> _prices = <int>[];
+  StreamSubscription<Quote>? _subscription;
+  Quote? _quote;
+
+  @override
+  void initState() {
+    super.initState();
+    final price = widget.ready.lastTradedPrice;
+    if (price != null) _prices.add(price.paise);
+    _subscription = context.read<MarketBloc>().quoteStream(widget.ready.symbol).listen(_onQuote);
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  void _onQuote(Quote quote) {
+    if (!mounted) return;
+    setState(() {
+      _quote = quote;
+      _prices.add(quote.lastTradedPrice.paise);
+      if (_prices.length > AppDimens.chartPoints) _prices.removeAt(0);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final responsive = AppResponsive.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final price = ready.lastTradedPrice;
+    final quote = _quote;
+    final price = quote?.lastTradedPrice ?? widget.ready.lastTradedPrice;
+    final changeColor = quote == null ? AppColors.flat : AppColors.forChange(quote.change);
     return Container(
       padding: responsive.all(AppDimens.cardPadding),
       decoration: BoxDecoration(
@@ -113,47 +228,158 @@ class _PriceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(ready.symbol, style: textTheme.titleMedium),
-                    responsive.verticalGap(AppDimens.spaceXxs),
                     Text(
                       AppStrings.lastTradedPriceShort,
                       style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
-                  ],
-                ),
-              ),
-              if (price != null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
+                    responsive.verticalGap(AppDimens.spaceXxs),
                     Text(
-                      price.format(),
-                      style: textTheme.titleLarge?.copyWith(
+                      price?.format() ?? AppStrings.emptyValue,
+                      style: textTheme.headlineMedium?.copyWith(
                         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                       ),
                     ),
-                    responsive.verticalGap(AppDimens.spaceXxs),
-                    Text(
-                      AppStrings.liveBadge,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.gain,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
                   ],
+                ),
+              ),
+              if (quote != null)
+                Container(
+                  padding: responsive.padding(
+                    horizontal: AppDimens.spaceSm,
+                    vertical: AppDimens.spaceXs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: changeColor.withValues(alpha: AppDimens.chartFillOpacity),
+                    borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusSm)),
+                  ),
+                  child: Text(
+                    '${quote.change.format(withSign: true)}  '
+                    '${Money.formatBasisPoints(quote.changeBasisPoints)}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: changeColor,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
             ],
           ),
           responsive.verticalGap(AppDimens.spaceMd),
-          TicketChart(symbol: ready.symbol),
+          SizedBox(
+            height: responsive.height(AppDimens.chartHeight),
+            width: double.infinity,
+            child: Sparkline(
+              prices: List<int>.unmodifiable(_prices),
+              color: changeColor,
+              filled: true,
+              width: responsive.width(AppDimens.designWidth),
+              height: AppDimens.chartHeight,
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// The order panel: quantity stepper, order type, and the money rows.
+class _OrderPanel extends StatelessWidget {
+  const _OrderPanel({required this.ready});
+
+  final TicketReady ready;
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = AppResponsive.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: responsive.all(AppDimens.cardPadding),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusMd)),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: <Widget>[
+          TicketQuantityField(
+            quantityText: ready.quantityText,
+            errorText: ready.quantityError,
+          ),
+          responsive.verticalGap(AppDimens.spaceMd),
+          Divider(height: AppDimens.dividerThickness, color: colorScheme.outlineVariant),
+          responsive.verticalGap(AppDimens.spaceSm),
+          Row(
+            children: <Widget>[
+              Text(AppStrings.orderTypeLabel, style: textTheme.bodySmall),
+              const Spacer(),
+              Container(
+                padding: responsive.padding(
+                  horizontal: AppDimens.spaceMd,
+                  vertical: AppDimens.spaceXs,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.brandTint,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                ),
+                child: Text(
+                  AppStrings.marketOrderType,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.brand,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          responsive.verticalGap(AppDimens.spaceSm),
+          Divider(height: AppDimens.dividerThickness, color: colorScheme.outlineVariant),
+          responsive.verticalGap(AppDimens.spaceSm),
+          _MoneyRow(label: AppStrings.orderValueLabel, value: ready.orderValue.format()),
+          responsive.verticalGap(AppDimens.spaceXs),
+          _MoneyRow(
+            label: AppStrings.availableMarginLabel,
+            value: ready.walletBalance?.format() ?? AppStrings.emptyValue,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One label and amount line inside the order panel.
+class _MoneyRow extends StatelessWidget {
+  const _MoneyRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: <Widget>[
+        Text(
+          label,
+          style: textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const Spacer(),
+        Text(
+          value,
+          style: textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
   }
 }
