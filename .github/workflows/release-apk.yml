@@ -1,0 +1,49 @@
+name: Release APK
+
+# Builds an installable release APK on every push to main and publishes it as
+# an asset on the "apk-latest" release, so the download link never changes.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build the release APK
+        run: flutter build apk --release
+
+      - name: Name the APK after the commit
+        run: cp build/app/outputs/flutter-apk/app-release.apk "021-trading-app-${GITHUB_SHA::7}.apk"
+
+      - name: Publish the APK as a release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Release APK
+          body: |
+            Release APK built by GitHub Actions from commit ${{ github.sha }}.
+          files: 021-trading-app-*.apk
