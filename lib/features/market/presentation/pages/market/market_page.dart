@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/constants/app_dimens.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/widgets/app_divider.dart';
 import '../../../../../core/widgets/app_error_view.dart';
 import '../../../../../core/widgets/app_loading_view.dart';
 import '../../../domain/entities/stock.dart';
@@ -64,11 +66,11 @@ class _MarketList extends StatelessWidget {
     return Column(
       children: <Widget>[
         TickRateControl(tickRate: tickRate),
-        const Divider(),
+        const AppDivider(inset: AppDimens.spaceMd),
         Expanded(
           child: ListView.separated(
             itemCount: stocks.length,
-            separatorBuilder: (BuildContext context, int index) => const Divider(),
+            separatorBuilder: (BuildContext context, int index) => const AppDivider(),
             itemBuilder: (BuildContext context, int index) {
               final stock = stocks[index];
               return MarketRow(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
+import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../domain/market_limits.dart';
 import '../../../bloc/market_bloc.dart';
@@ -23,33 +24,59 @@ class TickRateControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsive = AppResponsive.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final isStress = tickRate >= MarketLimits.stressTickRate;
     return Padding(
-      padding: responsive.padding(horizontal: AppDimens.spaceMd),
-      child: Row(
-        children: <Widget>[
-          Text(AppStrings.feedRate(tickRate), style: Theme.of(context).textTheme.bodySmall),
-          Expanded(
-            child: SizedBox(
-              height: responsive.height(AppDimens.sliderHeight),
-              child: Slider(
-                min: MarketLimits.minTickRate.toDouble(),
-                max: MarketLimits.maxTickRate.toDouble(),
-                divisions: MarketLimits.maxTickRate - MarketLimits.minTickRate,
-                value: tickRate
-                    .clamp(MarketLimits.minTickRate, MarketLimits.maxTickRate)
-                    .toDouble(),
-                onChanged: (double value) => context
-                    .read<MarketBloc>()
-                    .add(MarketTickRateChanged(value.round())),
+      padding: responsive.padding(
+        horizontal: AppDimens.spaceLg,
+        vertical: AppDimens.spaceSm,
+      ),
+      child: Container(
+        padding: responsive.padding(
+          horizontal: AppDimens.spaceMd,
+          vertical: AppDimens.spaceXs,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+        ),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              Icons.bolt_rounded,
+              size: responsive.square(AppDimens.iconSm),
+              color: isStress ? AppColors.brand : AppColors.textSecondary,
+            ),
+            responsive.horizontalGap(AppDimens.spaceXs),
+            Text(
+              AppStrings.feedRate(tickRate),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ),
-          TextButton(
-            onPressed: () => context.read<MarketBloc>().add(const MarketStressToggled()),
-            child: Text(isStress ? AppStrings.normalLabel : AppStrings.stressLabel),
-          ),
-        ],
+            Expanded(
+              child: SizedBox(
+                height: responsive.height(AppDimens.sliderHeight),
+                child: Slider(
+                  min: MarketLimits.minTickRate.toDouble(),
+                  max: MarketLimits.maxTickRate.toDouble(),
+                  divisions: MarketLimits.maxTickRate - MarketLimits.minTickRate,
+                  value: tickRate
+                      .clamp(MarketLimits.minTickRate, MarketLimits.maxTickRate)
+                      .toDouble(),
+                  onChanged: (double value) => context
+                      .read<MarketBloc>()
+                      .add(MarketTickRateChanged(value.round())),
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.read<MarketBloc>().add(const MarketStressToggled()),
+              child: Text(isStress ? AppStrings.normalLabel : AppStrings.stressLabel),
+            ),
+          ],
+        ),
       ),
     );
   }

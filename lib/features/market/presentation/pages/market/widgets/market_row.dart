@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
+import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/utils/app_responsive.dart';
+import '../../../../../../core/widgets/sparkline.dart';
 import '../../../../domain/entities/quote.dart';
 import '../../../../domain/entities/stock.dart';
 import '../../../bloc/market_bloc.dart';
@@ -11,8 +15,9 @@ import 'price_change_cell.dart';
 /// One row of the market list.
 ///
 /// The row subscribes to its own symbol only, so a tick on another stock never
-/// rebuilds it.
-class MarketRow extends StatelessWidget {
+/// rebuilds it, and it keeps the last few prices for the sparkline beside the
+/// name.
+class MarketRow extends StatefulWidget {
   /// Creates the row for [stock].
   const MarketRow({required this.stock, required this.onTap, super.key});
 
@@ -23,14 +28,51 @@ class MarketRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<MarketRow> createState() => _MarketRowState();
+}
+
+class _MarketRowState extends State<MarketRow> {
+  final List<int> _prices = <int>[];
+  StreamSubscription<Quote>? _subscription;
+  Quote? _quote;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription =
+        context.read<MarketBloc>().quoteStream(widget.stock.symbol).listen(_onQuote);
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  void _onQuote(Quote quote) {
+    if (!mounted) return;
+    setState(() {
+      _quote = quote;
+      _prices.add(quote.lastTradedPrice.paise);
+      if (_prices.length > AppDimens.sparkPoints) _prices.removeAt(0);
+    });
+  }
+
+  /// Colour of the sparkline: the direction of the move across the window.
+  Color get _sparkColor {
+    if (_prices.length < 2) return AppColors.flat;
+    return _prices.last >= _prices.first ? AppColors.gain : AppColors.loss;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final responsive = AppResponsive.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final stream = context.read<MarketBloc>().quoteStream(stock.symbol);
+    final quote = _quote;
 
     return InkWell(
-      onTap: onTap,
+      onTap: widget.onTap,
       child: SizedBox(
         height: responsive.height(AppDimens.rowHeight),
         child: Padding(
@@ -42,9 +84,9 @@ class MarketRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(stock.symbol, style: textTheme.labelMedium),
+                    Text(widget.stock.symbol, style: textTheme.labelMedium),
                     Text(
-                      stock.name,
+                      widget.stock.name,
                       maxLines: AppDimens.maxNameLines,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -52,14 +94,12 @@ class MarketRow extends StatelessWidget {
                   ],
                 ),
               ),
-              StreamBuilder<Quote>(
-                stream: stream,
-                builder: (context, snapshot) {
-                  final quote = snapshot.data;
-                  if (quote == null) return const SizedBox.shrink();
-                  return PriceChangeCell(quote: quote);
-                },
-              ),
+              if (_prices.length > 1)
+                Padding(
+                  padding: responsive.padding(horizontal: AppDimens.spaceMd),
+                  child: Sparkline(prices: List<int>.unmodifiable(_prices), color: _sparkColor),
+                ),
+              if (quote != null) PriceChangeCell(quote: quote),
             ],
           ),
         ),

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
+import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/utils/app_responsive.dart';
+import '../../../../../../core/widgets/sparkline.dart';
 import '../../../../../market/domain/entities/quote.dart';
 import '../../../../../market/presentation/bloc/market_bloc.dart';
 import '../../../../../market/presentation/pages/market/widgets/price_change_cell.dart';
@@ -12,8 +16,9 @@ import '../../../../../market/presentation/pages/market/widgets/price_change_cel
 ///
 /// The row binds to its own symbol's quote stream, which is what keeps a row
 /// showing the right price after the list is reordered: the subscription
-/// belongs to the symbol, not to the position in the list.
-class WatchlistRow extends StatelessWidget {
+/// belongs to the symbol, not to the position in the list. The last few prices
+/// feed the sparkline, so the row reads like a market row.
+class WatchlistRow extends StatefulWidget {
   /// Creates the row.
   const WatchlistRow({
     required this.index,
@@ -40,14 +45,50 @@ class WatchlistRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
+  State<WatchlistRow> createState() => _WatchlistRowState();
+}
+
+class _WatchlistRowState extends State<WatchlistRow> {
+  final List<int> _prices = <int>[];
+  StreamSubscription<Quote>? _subscription;
+  Quote? _quote;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = context.read<MarketBloc>().quoteStream(widget.symbol).listen(_onQuote);
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  void _onQuote(Quote quote) {
+    if (!mounted) return;
+    setState(() {
+      _quote = quote;
+      _prices.add(quote.lastTradedPrice.paise);
+      if (_prices.length > AppDimens.sparkPoints) _prices.removeAt(0);
+    });
+  }
+
+  /// Colour of the sparkline: the direction of the move across the window.
+  Color get _sparkColor {
+    if (_prices.length < 2) return AppColors.flat;
+    return _prices.last >= _prices.first ? AppColors.gain : AppColors.loss;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final responsive = AppResponsive.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final stream = context.read<MarketBloc>().quoteStream(symbol);
+    final quote = _quote;
 
     return InkWell(
-      onTap: onTap,
+      onTap: widget.onTap,
       child: SizedBox(
         height: responsive.height(AppDimens.rowHeight),
         child: Padding(
@@ -59,9 +100,9 @@ class WatchlistRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(symbol, style: textTheme.labelMedium),
+                    Text(widget.symbol, style: textTheme.labelMedium),
                     Text(
-                      name,
+                      widget.name,
                       maxLines: AppDimens.maxNameLines,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -69,30 +110,28 @@ class WatchlistRow extends StatelessWidget {
                   ],
                 ),
               ),
-              StreamBuilder<Quote>(
-                stream: stream,
-                builder: (BuildContext context, AsyncSnapshot<Quote> snapshot) {
-                  final quote = snapshot.data;
-                  if (quote == null) return const SizedBox.shrink();
-                  return PriceChangeCell(quote: quote);
-                },
-              ),
+              if (_prices.length > 1)
+                Padding(
+                  padding: responsive.padding(horizontal: AppDimens.spaceMd),
+                  child: Sparkline(prices: List<int>.unmodifiable(_prices), color: _sparkColor),
+                ),
+              if (quote != null) PriceChangeCell(quote: quote),
               ReorderableDragStartListener(
-                index: index,
+                index: widget.index,
                 child: Padding(
                   padding: responsive.padding(horizontal: AppDimens.spaceXs),
                   child: Icon(
-                    Icons.drag_handle,
+                    Icons.drag_indicator_rounded,
                     size: responsive.square(AppDimens.iconMd),
                     color: colorScheme.outline,
                   ),
                 ),
               ),
               IconButton(
-                onPressed: onRemove,
+                onPressed: widget.onRemove,
                 tooltip: AppStrings.delete,
                 icon: Icon(
-                  Icons.close,
+                  Icons.close_rounded,
                   size: responsive.square(AppDimens.iconSm),
                   color: colorScheme.outline,
                 ),

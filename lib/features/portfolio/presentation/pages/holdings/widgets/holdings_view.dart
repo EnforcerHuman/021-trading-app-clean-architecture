@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../../core/constants/app_strings.dart';
 import '../../../../../../core/router/app_routes.dart';
+import '../../../../../../core/widgets/app_divider.dart';
 import '../../../../../../core/widgets/app_empty_state.dart';
 import '../../../../../../core/widgets/app_error_view.dart';
 import '../../../../../../core/widgets/app_loading_view.dart';
@@ -46,11 +47,11 @@ class HoldingsView extends StatelessWidget {
                   children: <Widget>[
                     HoldingsSummaryCard(summary: summary),
                     HoldingsSortBar(sort: sort),
-                    const Divider(),
+                    const AppDivider(),
                     Expanded(
                       child: ListView.separated(
                         itemCount: positions.length,
-                        separatorBuilder: (BuildContext context, int index) => const Divider(),
+                        separatorBuilder: (BuildContext context, int index) => const AppDivider(),
                         itemBuilder: (BuildContext context, int index) {
                           final position = positions[index];
                           return HoldingRow(

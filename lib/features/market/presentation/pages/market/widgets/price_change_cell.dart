@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
@@ -10,8 +9,8 @@ import '../../../../domain/entities/quote.dart';
 /// The right hand side of a quote row: last traded price with its flash, then
 /// change and change % coloured by direction.
 ///
-/// Shared by the market list, watchlist rows and the holdings list so a price
-/// always looks and behaves the same wherever it appears.
+/// Shared by the market list and watchlist rows so a price always looks and
+/// behaves the same wherever it appears.
 class PriceChangeCell extends StatelessWidget {
   /// Creates the cell for [quote].
   const PriceChangeCell({required this.quote, super.key});
@@ -21,7 +20,8 @@ class PriceChangeCell extends StatelessWidget {
 
   static const TextStyle _numericStyle = TextStyle(
     fontSize: AppDimens.fontNumeric,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
     fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
   );
 
@@ -43,6 +43,7 @@ class PriceChangeCell extends StatelessWidget {
           '${Money.formatBasisPoints(quote.changeBasisPoints)}',
           style: textTheme.bodySmall?.copyWith(
             color: changeColor,
+            fontWeight: FontWeight.w600,
             fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
           ),
         ),
