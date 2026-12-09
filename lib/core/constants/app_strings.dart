@@ -193,6 +193,9 @@ abstract final class AppStrings {
   /// Label for the volume weighted average price.
   static const String vwapLabel = 'VWAP';
 
+  /// Tooltip on the row icon that opens the stock detail screen.
+  static const String stockDetailTooltip = 'Stock detail';
+
   /// Label of the SIP button on the stock detail bar.
   static const String sipLabel = 'SIP';
 

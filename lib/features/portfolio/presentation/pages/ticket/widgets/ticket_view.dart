@@ -42,12 +42,23 @@ class TicketView extends StatelessWidget {
           tooltip: AppStrings.backToMarket,
         ),
         titleSpacing: 0,
-        title: Row(
-          children: <Widget>[
-            Text(symbol),
-            AppResponsive.of(context).horizontalGap(AppDimens.spaceSm),
-            const _ExchangeTag(),
-          ],
+        title: InkWell(
+          onTap: () => context.push(AppRoutes.stockDetail(symbol)),
+          borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(symbol),
+              AppResponsive.of(context).horizontalGap(AppDimens.spaceSm),
+              const _ExchangeTag(),
+              AppResponsive.of(context).horizontalGap(AppDimens.spaceXs),
+              Icon(
+                Icons.candlestick_chart_outlined,
+                size: AppResponsive.of(context).square(AppDimens.iconSm),
+                color: context.palette.textSecondary,
+              ),
+            ],
+          ),
         ),
       ),
       body: BlocConsumer<TicketBloc, TicketState>(

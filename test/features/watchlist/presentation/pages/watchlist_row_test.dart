@@ -85,6 +85,7 @@ void main() {
               symbol: 'TCS',
               name: 'Tata Consultancy Services',
               onTap: onTap ?? () {},
+              onOpenDetail: () {},
               onRemove: () {},
             ),
           ),

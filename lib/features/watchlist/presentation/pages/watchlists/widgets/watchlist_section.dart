@@ -117,7 +117,8 @@ class WatchlistSection extends StatelessWidget {
                 index: index,
                 symbol: symbol,
                 name: _nameFor(symbol, stocks),
-                onTap: () => context.push(AppRoutes.stockDetail(symbol)),
+                onTap: () => context.push(AppRoutes.ticket(symbol)),
+                onOpenDetail: () => context.push(AppRoutes.stockDetail(symbol)),
                 onRemove: () => context.read<WatchlistBloc>().add(
                       WatchlistStockRemoved(watchlistId: watchlist.id, symbol: symbol),
                     ),

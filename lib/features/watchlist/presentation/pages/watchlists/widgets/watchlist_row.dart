@@ -25,6 +25,7 @@ class WatchlistRow extends StatefulWidget {
     required this.symbol,
     required this.name,
     required this.onTap,
+    required this.onOpenDetail,
     required this.onRemove,
     super.key,
   });
@@ -38,8 +39,11 @@ class WatchlistRow extends StatefulWidget {
   /// Company name shown under the symbol.
   final String name;
 
-  /// Called when the row is tapped; opens the trade ticket for the stock.
+  /// Called when the row is tapped; opens the pre-filled trade ticket.
   final VoidCallback onTap;
+
+  /// Called when the detail icon is tapped; opens the stock detail screen.
+  final VoidCallback onOpenDetail;
 
   /// Called when the person removes the stock from the list.
   final VoidCallback onRemove;
@@ -119,6 +123,15 @@ class _WatchlistRowState extends State<WatchlistRow> {
                   child: Sparkline(prices: List<int>.unmodifiable(_prices), color: _sparkColor),
                 ),
               if (quote != null) PriceChangeCell(quote: quote),
+              IconButton(
+                onPressed: widget.onOpenDetail,
+                tooltip: AppStrings.stockDetailTooltip,
+                icon: Icon(
+                  Icons.candlestick_chart_outlined,
+                  size: responsive.square(AppDimens.iconSm),
+                  color: colorScheme.outline,
+                ),
+              ),
               ReorderableDragStartListener(
                 index: widget.index,
                 child: Padding(
