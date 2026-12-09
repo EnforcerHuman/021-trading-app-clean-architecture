@@ -1,10 +1,12 @@
-import 'package:dartz/dartz.dart' show left, right;
+// dartz helpers (left/right) infer their type from the expect matcher context,
+// which the analyzer cannot see through in tests.
+// ignore_for_file: inference_failure_on_function_invocation
+import 'package:dartz/dartz.dart' show left;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/error/exceptions.dart';
 import 'package:trading_app/core/error/failures.dart';
-import 'package:trading_app/core/utils/unit.dart';
 import 'package:trading_app/features/watchlist/data/datasources/shared_preferences_watchlist_local_data_source.dart';
 import 'package:trading_app/features/watchlist/data/datasources/watchlist_local_data_source.dart';
 import 'package:trading_app/features/watchlist/data/models/watchlist_model.dart';
