@@ -29,6 +29,7 @@ class HomePage extends StatelessWidget {
     final responsive = AppResponsive.of(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: responsive.width(AppDimens.spaceLg),
         title: Text(_titles[navigationShell.currentIndex]),
         actions: <Widget>[
           Padding(
@@ -45,10 +46,26 @@ class HomePage extends StatelessWidget {
           initialLocation: index == navigationShell.currentIndex,
         ),
         destinations: const <NavigationDestination>[
-          NavigationDestination(icon: Icon(Icons.star_border), label: AppStrings.tabWatchlists),
-          NavigationDestination(icon: Icon(Icons.show_chart), label: AppStrings.tabMarket),
-          NavigationDestination(icon: Icon(Icons.pie_chart_outline), label: AppStrings.tabHoldings),
-          NavigationDestination(icon: Icon(Icons.receipt_long), label: AppStrings.tabOrders),
+          NavigationDestination(
+            icon: Icon(Icons.star_border_rounded),
+            selectedIcon: Icon(Icons.star_rounded),
+            label: AppStrings.tabWatchlists,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.show_chart_rounded),
+            selectedIcon: Icon(Icons.stacked_line_chart_rounded),
+            label: AppStrings.tabMarket,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.pie_chart_outline_rounded),
+            selectedIcon: Icon(Icons.pie_chart_rounded),
+            label: AppStrings.tabHoldings,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long_rounded),
+            label: AppStrings.tabOrders,
+          ),
         ],
       ),
     );

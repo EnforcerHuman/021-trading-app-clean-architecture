@@ -40,26 +40,32 @@ abstract final class AppDimens {
   /// Corner radius for sheets and dialogs.
   static const double radiusLg = 20;
 
+  /// Fully rounded corners, used by pills, chips and primary buttons.
+  static const double radiusPill = 100;
+
   /// Font size for captions and secondary labels.
   static const double fontCaption = 11;
 
   /// Font size for body text.
-  static const double fontBody = 13;
+  static const double fontBody = 14;
 
   /// Font size for emphasised numbers.
-  static const double fontNumeric = 14;
+  static const double fontNumeric = 15;
 
   /// Font size for section titles.
-  static const double fontTitle = 16;
+  static const double fontTitle = 17;
 
   /// Font size for page titles.
-  static const double fontHeadline = 20;
+  static const double fontHeadline = 22;
 
   /// Font size for the large aggregate P&L figure.
   static const double fontDisplay = 24;
 
   /// Height of a dense data row.
-  static const double rowHeight = 60;
+  static const double rowHeight = 68;
+
+  /// Height of the bottom tab bar.
+  static const double navBarHeight = 66;
 
   /// Height of a list divider.
   static const double dividerThickness = 1;
@@ -90,4 +96,19 @@ abstract final class AppDimens {
 
   /// Share of the screen height a picker sheet may cover.
   static const double pickerHeightFactor = 0.6;
+
+  /// Width of the sparkline drawn inside a quote row.
+  static const double sparkWidth = 54;
+
+  /// Height of the sparkline drawn inside a quote row.
+  static const double sparkHeight = 26;
+
+  /// How many recent prices the sparkline keeps.
+  static const int sparkPoints = 40;
+
+  /// Opacity of a hairline border drawn around a card.
+  static const double cardBorderOpacity = 1;
+
+  /// Vertical padding inside a summary card.
+  static const double cardPadding = 16;
 }

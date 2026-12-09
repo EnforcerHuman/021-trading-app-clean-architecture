@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/constants/app_strings.dart';
+import '../../../../../../core/widgets/app_divider.dart';
 import '../../../../../../core/widgets/app_empty_state.dart';
 import '../../../../../../core/widgets/app_error_view.dart';
 import '../../../../../../core/widgets/app_loading_view.dart';
@@ -33,7 +34,7 @@ class OrdersView extends StatelessWidget {
               )
             : ListView.separated(
                 itemCount: orders.length,
-                separatorBuilder: (BuildContext context, int index) => const Divider(),
+                separatorBuilder: (BuildContext context, int index) => const AppDivider(),
                 itemBuilder: (BuildContext context, int index) => OrderRow(
                   key: ValueKey<String>('order_${orders[index].id}'),
                   order: orders[index],

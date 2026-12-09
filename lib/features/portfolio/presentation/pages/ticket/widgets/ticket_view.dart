@@ -99,33 +99,53 @@ class _LivePriceHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final responsive = AppResponsive.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final price = ready.lastTradedPrice;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(ready.symbol, style: textTheme.titleMedium),
-              responsive.verticalGap(AppDimens.spaceXxs),
-              Text(
-                AppStrings.lastTradedPriceShort,
-                style: textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return Container(
+      padding: responsive.all(AppDimens.cardPadding),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusMd)),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(ready.symbol, style: textTheme.titleMedium),
+                responsive.verticalGap(AppDimens.spaceXxs),
+                Text(
+                  AppStrings.lastTradedPriceShort,
+                  style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
-              ),
-            ],
-          ),
-        ),
-        if (price != null)
-          Text(
-            price.format(),
-            style: textTheme.titleLarge?.copyWith(
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ],
             ),
           ),
-      ],
+          if (price != null)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Text(
+                  price.format(),
+                  style: textTheme.titleLarge?.copyWith(
+                    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                  ),
+                ),
+                responsive.verticalGap(AppDimens.spaceXxs),
+                Text(
+                  AppStrings.liveBadge,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.gain,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

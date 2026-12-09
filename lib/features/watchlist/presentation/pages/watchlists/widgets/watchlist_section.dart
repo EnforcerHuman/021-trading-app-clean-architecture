@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
+import '../../../../../../core/widgets/app_divider.dart';
 import '../../../../../../core/router/app_routes.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../market/domain/entities/stock.dart';
@@ -114,7 +115,7 @@ class WatchlistSection extends StatelessWidget {
               );
             },
           ),
-        const Divider(),
+        const AppDivider(),
       ],
     );
   }

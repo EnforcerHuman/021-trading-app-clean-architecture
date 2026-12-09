@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
+import '../../../../../../core/theme/app_colors.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../bloc/ticket_state.dart';
 
@@ -35,7 +35,7 @@ class TicketSummary extends StatelessWidget {
           responsive.verticalGap(AppDimens.spaceSm),
           _SummaryRow(
             label: AppStrings.availableBalanceLabel,
-            value: balance?.format() ?? '—',
+            value: balance?.format() ?? AppStrings.emptyValue,
           ),
         ],
       ),
@@ -64,7 +64,8 @@ class _SummaryRow extends StatelessWidget {
         ),
         Text(
           value,
-          style: (emphasised ? textTheme.titleMedium : textTheme.bodyMedium)?.copyWith(
+          style: (emphasised ? textTheme.titleMedium : textTheme.labelMedium)?.copyWith(
+            color: emphasised ? AppColors.textPrimary : colorScheme.onSurfaceVariant,
             fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
           ),
         ),

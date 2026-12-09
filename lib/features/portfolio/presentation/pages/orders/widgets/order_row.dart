@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
@@ -8,7 +7,7 @@ import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../../core/utils/date_formatting.dart';
 import '../../../../domain/entities/trade_order.dart';
 
-/// One filled order.
+/// One filled order, with a tinted side chip the way a broking app lists them.
 class OrderRow extends StatelessWidget {
   /// Creates the row for [order].
   const OrderRow({required this.order, super.key});
@@ -24,57 +23,61 @@ class OrderRow extends StatelessWidget {
     final isBuy = order.side == OrderSide.buy;
     final sideColor = isBuy ? AppColors.gain : AppColors.loss;
 
-    return Padding(
-      padding: responsive.padding(
-        horizontal: AppDimens.spaceLg,
-        vertical: AppDimens.spaceSm,
-      ),
-      child: Row(
-        children: <Widget>[
-          Container(
-            padding: responsive.padding(
-              horizontal: AppDimens.spaceSm,
-              vertical: AppDimens.spaceXxs,
+    return SizedBox(
+      height: responsive.height(AppDimens.rowHeight),
+      child: Padding(
+        padding: responsive.padding(horizontal: AppDimens.spaceLg),
+        child: Row(
+          children: <Widget>[
+            Container(
+              padding: responsive.padding(
+                horizontal: AppDimens.spaceMd,
+                vertical: AppDimens.spaceXxs,
+              ),
+              decoration: BoxDecoration(
+                color: isBuy ? AppColors.gainTint : AppColors.lossTint,
+                borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+              ),
+              child: Text(
+                isBuy ? AppStrings.buy : AppStrings.sell,
+                style: textTheme.bodySmall?.copyWith(
+                  color: sideColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-            decoration: BoxDecoration(
-              color: sideColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusSm)),
+            responsive.horizontalGap(AppDimens.spaceMd),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(order.symbol, style: textTheme.labelMedium),
+                  Text(
+                    '${order.quantity} @ ${order.price.format()}',
+                    style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
-            child: Text(
-              isBuy ? AppStrings.buy : AppStrings.sell,
-              style: textTheme.bodySmall?.copyWith(color: sideColor, fontWeight: FontWeight.w700),
-            ),
-          ),
-          responsive.horizontalGap(AppDimens.spaceMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
-                Text(order.symbol, style: textTheme.labelMedium),
                 Text(
-                  '${order.quantity} @ ${order.price.format()}',
+                  order.value.format(),
+                  style: textTheme.labelMedium?.copyWith(
+                    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                  ),
+                ),
+                Text(
+                  DateFormatting.dateTime(order.executedAt),
                   style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Text(
-                order.value.format(),
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-                ),
-              ),
-              Text(
-                DateFormatting.dateTime(order.executedAt),
-                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -76,6 +76,12 @@ abstract final class AppStrings {
   static const String sideLabel = 'Side';
 
   // Shared actions
+  /// Placeholder shown where a value has not arrived yet.
+  static const String emptyValue = '—';
+
+  /// Badge that marks a price as live rather than delayed.
+  static const String liveBadge = 'LIVE';
+
   static const String cancel = 'Cancel';
   static const String save = 'Save';
   static const String delete = 'Delete';
