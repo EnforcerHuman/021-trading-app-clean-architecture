@@ -128,6 +128,33 @@ abstract final class AppStrings {
   /// Label for the open price.
   static const String openLabel = 'Open';
 
+  /// Label for the 52 week low.
+  static const String weekLowLabel = '52 week low';
+
+  /// Label for the 52 week high.
+  static const String weekHighLabel = '52 week high';
+
+  /// Label for the traded volume.
+  static const String volumeLabel = 'Volume';
+
+  /// Label for the lower circuit.
+  static const String lowerCircuitLabel = 'Lower circuit';
+
+  /// Label for the upper circuit.
+  static const String upperCircuitLabel = 'Upper circuit';
+
+  /// Label for the volume weighted average price.
+  static const String vwapLabel = 'VWAP';
+
+  /// Label of the SIP button on the stock detail bar.
+  static const String sipLabel = 'SIP';
+
+  /// Shown when the SIP button is tapped in this build.
+  static const String sipUnavailable = 'SIP is not part of this demo build.';
+
+  /// Shown when the bookmark icon is tapped in this build.
+  static const String bookmarkUnavailable = 'Bookmarking is not part of this demo build.';
+
   /// Note listing the figures the mock feed does not carry.
   static const String detailStatsUnavailable =
       '52-week range, circuits, volume and VWAP are not in the mock feed.';

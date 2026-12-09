@@ -16,6 +16,8 @@ class DetailPerformanceBlock extends StatelessWidget {
     required this.low,
     required this.high,
     required this.lastPrice,
+    required this.weekLow,
+    required this.weekHigh,
     super.key,
   });
 
@@ -25,8 +27,14 @@ class DetailPerformanceBlock extends StatelessWidget {
   /// Highest price seen this session.
   final Money high;
 
-  /// Latest price, placed on the bar.
+  /// Latest price, placed on both bars.
   final Money lastPrice;
+
+  /// Lowest price of the last 52 weeks.
+  final Money weekLow;
+
+  /// Highest price of the last 52 weeks.
+  final Money weekHigh;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +42,10 @@ class DetailPerformanceBlock extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final span = high.paise - low.paise;
     final fraction = span <= 0 ? 0.5 : ((lastPrice.paise - low.paise) / span).clamp(0.0, 1.0);
+    final weekSpan = weekHigh.paise - weekLow.paise;
+    final weekFraction = weekSpan <= 0
+        ? 0.5
+        : ((lastPrice.paise - weekLow.paise) / weekSpan).clamp(0.0, 1.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,6 +70,16 @@ class DetailPerformanceBlock extends StatelessWidget {
         ),
         SizedBox(height: responsive.width(AppDimens.spaceMd)),
         _RangeTrack(fraction: fraction),
+        SizedBox(height: responsive.height(AppDimens.spaceXl)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            _LabelledValue(label: AppStrings.weekLowLabel, value: weekLow),
+            _LabelledValue(label: AppStrings.weekHighLabel, value: weekHigh, alignEnd: true),
+          ],
+        ),
+        SizedBox(height: responsive.height(AppDimens.spaceMd)),
+        _RangeTrack(fraction: weekFraction),
       ],
     );
   }

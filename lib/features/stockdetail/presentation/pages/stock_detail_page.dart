@@ -14,6 +14,8 @@ import '../../../market/domain/entities/quote.dart';
 import '../../../market/presentation/bloc/market_bloc.dart';
 import '../../../market/presentation/bloc/market_state.dart';
 import '../../domain/candle_builder.dart';
+import '../../domain/entities/candle.dart';
+import '../../domain/entities/stock_fundamentals.dart';
 import 'widgets/detail_action_bar.dart';
 import 'widgets/detail_performance_block.dart';
 import 'widgets/detail_stat_grid.dart';
@@ -89,7 +91,36 @@ class _StockDetailPageState extends State<StockDetailPage> {
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
   }
 
+  Money get _previousClose {
+    final state = context.read<MarketBloc>().state;
+    if (state is MarketLoaded) {
+      for (final stock in state.stocks) {
+        if (stock.symbol == widget.symbol) return stock.previousClose;
+      }
+    }
+    return _quote?.previousClose ?? const Money.zero();
+  }
+
+  /// Rebuilt from the market bloc's previous close, so it is correct as soon as
+  /// the stock list has loaded and stays stable after that.
+  StockFundamentals get _fundamentals => fundamentalsFor(
+        symbol: widget.symbol,
+        previousClose: _previousClose.paise,
+        lastPrice: _lastPrice.paise,
+      );
+
   Money get _lastPrice => _quote?.lastTradedPrice ?? const Money.zero();
+
+  /// Session volume, the sum of the generated per-tick volumes.
+  int get _sessionVolume {
+    var total = 0;
+    for (var index = 0; index < _prices.length; index++) {
+      total += volumeForTick(index, _prices[index], 0);
+    }
+    return total;
+  }
+
+  Money get _vwap => Money.fromPaise(vwapOf(_prices));
 
   Money get _sessionLow {
     if (_prices.isEmpty) return _lastPrice;
@@ -128,18 +159,20 @@ class _StockDetailPageState extends State<StockDetailPage> {
                       top: AppResponsive.of(context).height(AppDimens.spaceSm),
                       bottom: AppResponsive.of(context).height(AppDimens.spaceSm),
                     ),
-                    child: StockDetailChart(candles: candles),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppResponsive.of(context).width(AppDimens.spaceLg),
-                    ),
-                    child: Text(
-                      AppStrings.volumeUnavailable,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: AppColors.textSecondary),
+                    child: Stack(
+                      children: <Widget>[
+                        StockDetailChart(candles: candles),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: IconButton(
+                            onPressed: () => _showExpandedChart(candles),
+                            icon: const Icon(Icons.open_in_full, size: AppDimens.iconSm),
+                            color: AppColors.textSecondary,
+                            tooltip: 'Expand chart',
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceMd)),
@@ -162,32 +195,38 @@ class _StockDetailPageState extends State<StockDetailPage> {
                           low: _sessionLow,
                           high: _sessionHigh,
                           lastPrice: _lastPrice,
+                          weekLow: Money.fromPaise(_fundamentals.weekLow),
+                          weekHigh: Money.fromPaise(_fundamentals.weekHigh),
                         ),
                         SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceXl)),
                         DetailStatGrid(
                           stats: <(String, String)>[
                             (AppStrings.openLabel, _sessionOpen.format()),
-                            (AppStrings.previousCloseLabel, quote?.previousClose.format() ?? '—'),
-                            (AppStrings.dayChangeLabel, quote?.change.format(withSign: true) ?? '—'),
+                            (AppStrings.previousCloseLabel, _previousClose.format()),
+                            (AppStrings.volumeLabel, _formatShares(_sessionVolume)),
+                            (
+                              AppStrings.lowerCircuitLabel,
+                              Money.fromPaise(_fundamentals.lowerCircuit).format()
+                            ),
+                            (
+                              AppStrings.upperCircuitLabel,
+                              Money.fromPaise(_fundamentals.upperCircuit).format()
+                            ),
+                            (AppStrings.vwapLabel, _vwap.format()),
                           ],
-                        ),
-                        Text(
-                          AppStrings.detailStatsUnavailable,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: AppColors.textSecondary),
                         ),
                         SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceXl)),
                       ],
                     ),
                   ),
+                  SizedBox(height: AppResponsive.of(context).height(AppDimens.spaceXl)),
                 ],
               ),
             ),
             DetailActionBar(
               onSell: () => context.push(AppRoutes.ticket(widget.symbol, side: AppStrings.sell)),
               onBuy: () => context.push(AppRoutes.ticket(widget.symbol, side: AppStrings.buy)),
+              onSip: () => _notice(AppStrings.sipUnavailable),
             ),
           ],
         ),
@@ -197,6 +236,74 @@ class _StockDetailPageState extends State<StockDetailPage> {
 
   Money get _sessionOpen =>
       _prices.isEmpty ? _lastPrice : Money.fromPaise(_prices.first);
+
+  void _notice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showExpandedChart(List<Candle> candles) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) => Dialog.fullscreen(
+        backgroundColor: AppColors.surface,
+        child: SafeArea(
+          child: Column(
+            children: <Widget>[
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close, size: AppDimens.iconMd),
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(AppResponsive.of(context).width(AppDimens.spaceLg)),
+                  child: StockDetailChart(candles: candles, height: double.infinity),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatShares(int shares) {
+    final digits = shares.toString();
+    if (digits.length <= 3) return digits;
+    final last3 = digits.substring(digits.length - 3);
+    var rest = digits.substring(0, digits.length - 3);
+    final buffer = StringBuffer();
+    while (rest.length > 2) {
+      buffer.write('${rest.substring(0, rest.length - 2)},');
+      rest = rest.substring(rest.length - 2);
+    }
+    return '$buffer$rest,$last3';
+  }
+
+  List<Widget> _headerIcons() => <Widget>[
+        IconButton(
+          onPressed: () => context.go(AppRoutes.orders),
+          icon: const Icon(Icons.access_time, size: AppDimens.iconMd),
+          color: AppColors.textPrimary,
+          tooltip: AppStrings.tabOrders,
+        ),
+        IconButton(
+          onPressed: () => _notice(AppStrings.bookmarkUnavailable),
+          icon: const Icon(Icons.bookmark_border, size: AppDimens.iconMd),
+          color: AppColors.textPrimary,
+          tooltip: AppStrings.bookmarkUnavailable,
+        ),
+        IconButton(
+          onPressed: () => context.go(AppRoutes.market),
+          icon: const Icon(Icons.search, size: AppDimens.iconMd),
+          color: AppColors.textPrimary,
+          tooltip: AppStrings.tabMarket,
+        ),
+      ];
 
   Widget _buildInsightsRow() {
     final responsive = AppResponsive.of(context);
@@ -281,6 +388,7 @@ class _StockDetailPageState extends State<StockDetailPage> {
                 ],
               ),
             ),
+            ..._headerIcons(),
           ],
         ),
       );
@@ -302,14 +410,22 @@ class _StockDetailPageState extends State<StockDetailPage> {
                 color: AppColors.textPrimary,
               ),
               Expanded(
-                child: Text(
-                  _name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                child: Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        _name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    SizedBox(width: responsive.width(AppDimens.spaceSm)),
+                    _ExchangeTag(),
+                  ],
                 ),
               ),
-              _ExchangeTag(),
+              ..._headerIcons(),
             ],
           ),
           Padding(
