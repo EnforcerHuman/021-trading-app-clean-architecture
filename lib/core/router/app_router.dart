@@ -7,6 +7,7 @@ import '../../features/portfolio/presentation/pages/confirmation/confirmation_pa
 import '../../features/portfolio/presentation/pages/holdings/holdings_page.dart';
 import '../../features/portfolio/presentation/pages/orders/orders_page.dart';
 import '../../features/portfolio/presentation/pages/ticket/ticket_page.dart';
+import '../../features/stockdetail/presentation/pages/stock_detail_page.dart';
 import '../../features/watchlist/presentation/pages/watchlists/watchlists_page.dart';
 import 'app_routes.dart';
 
@@ -64,9 +65,16 @@ abstract final class AppRouter {
             ],
           ),
           GoRoute(
-            path: AppRoutes.ticketPattern,
+            path: AppRoutes.stockDetailPattern,
             builder: (BuildContext context, GoRouterState state) =>
-                TicketPage(symbol: state.pathParameters['symbol']!),
+                StockDetailPage(symbol: state.pathParameters['symbol']!),
+          ),
+          GoRoute(
+            path: AppRoutes.ticketPattern,
+            builder: (BuildContext context, GoRouterState state) => TicketPage(
+              symbol: state.pathParameters['symbol']!,
+              side: state.uri.queryParameters['side'],
+            ),
           ),
           GoRoute(
             path: AppRoutes.confirmationPattern,

@@ -9,7 +9,6 @@ import '../../../../core/utils/either_extensions.dart';
 import '../../../../core/utils/failure_messages.dart';
 import '../../../market/domain/entities/quote.dart';
 import '../../../market/domain/usecases/watch_quote.dart';
-import '../../domain/entities/trade_order.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/usecases/get_wallet.dart';
 import '../../domain/usecases/place_order.dart';
@@ -70,7 +69,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
 
     emit(TicketReady(
       symbol: event.symbol,
-      side: OrderSide.buy,
+      side: event.side,
       quantityText: '',
       orderValue: const Money.zero(),
       walletBalance: walletResult.rightOrNull!.balance,

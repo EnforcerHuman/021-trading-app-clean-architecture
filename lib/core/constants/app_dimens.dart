@@ -85,6 +85,21 @@ abstract final class AppDimens {
   /// How long the flash takes to fade back to transparent.
   static const int flashFadeMs = 120;
 
+  /// Height of the candlestick chart on the stock detail screen.
+  static const double detailChartHeight = 200;
+
+  /// How many ticks the stock detail chart keeps.
+  static const int detailTickWindow = 240;
+
+  /// Scroll distance after which the stock detail header collapses.
+  static const double detailCollapseOffset = 40;
+
+  /// Thickness of the low-to-high range track in the performance block.
+  static const double rangeTrackHeight = 4;
+
+  /// Width of the marker that sits on the range track.
+  static const double rangeMarkerSize = 12;
+
   /// Minimum height of a tappable primary action.
   static const double buttonHeight = 48;
 

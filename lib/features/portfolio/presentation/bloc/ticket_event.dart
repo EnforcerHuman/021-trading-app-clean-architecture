@@ -15,13 +15,16 @@ sealed class TicketEvent extends Equatable {
 /// The ticket opened for a symbol.
 final class TicketStarted extends TicketEvent {
   /// Creates the event.
-  const TicketStarted({required this.symbol});
+  const TicketStarted({required this.symbol, this.side = OrderSide.buy});
 
   /// Symbol pre-filled from the row the person tapped.
   final String symbol;
 
+  /// Side the ticket opens on, so a Sell button lands on the sell side.
+  final OrderSide side;
+
   @override
-  List<Object?> get props => <Object?>[symbol];
+  List<Object?> get props => <Object?>[symbol, side];
 }
 
 /// The person switched between buy and sell.

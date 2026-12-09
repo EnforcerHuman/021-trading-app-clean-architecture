@@ -15,8 +15,16 @@ abstract final class AppRoutes {
   /// Orders tab.
   static const String orders = '/orders';
 
-  /// Trade ticket for one symbol. Only the symbol travels through the route.
-  static String ticket(String symbol) => '/ticket/$symbol';
+  /// Stock detail for one symbol.
+  static String stockDetail(String symbol) => '/stock/$symbol';
+
+  /// Pattern matching [stockDetail].
+  static const String stockDetailPattern = '/stock/:symbol';
+
+  /// Trade ticket for one symbol. Only the symbol travels through the route,
+  /// plus the optional side the detail screen's Sell or Buy button chose.
+  static String ticket(String symbol, {String? side}) =>
+      side == null ? '/ticket/$symbol' : '/ticket/$symbol?side=$side';
 
   /// Pattern matching [ticket].
   static const String ticketPattern = '/ticket/:symbol';

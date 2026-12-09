@@ -76,7 +76,7 @@ class _MarketList extends StatelessWidget {
               return MarketRow(
                 key: ValueKey<String>('market_${stock.symbol}'),
                 stock: stock,
-                onTap: () => context.push(AppRoutes.ticket(stock.symbol)),
+                onTap: () => context.push(AppRoutes.stockDetail(stock.symbol)),
               );
             },
           ),

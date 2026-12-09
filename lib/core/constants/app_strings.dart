@@ -79,6 +79,62 @@ abstract final class AppStrings {
   /// Placeholder shown where a value has not arrived yet.
   static const String emptyValue = '—';
 
+  /// Range chips on the stock detail chart.
+  static const List<String> timeframes = <String>['1D', '1W', '1M', '3M', '6M', '1Y', '5Y', 'All'];
+
+  /// Why only one range chip works.
+  static const String timeframesLimited = 'Only 1D: the mock feed carries this session';
+
+  /// Section tabs on the stock detail screen.
+  static const List<String> detailTabs = <String>['Overview', 'Technicals', 'News', 'Events'];
+
+  /// Why only the first tab has content.
+  static const String detailTabsLimited =
+      'Only Overview is backed by the mock feed; technicals, news and events are not.';
+
+  /// Row label for the session high.
+  static const String sessionHighLabel = 'Session high';
+
+  /// Row label for the session low.
+  static const String sessionLowLabel = 'Session low';
+
+  /// Row label for the previous close.
+  static const String previousCloseLabel = 'Previous close';
+
+  /// Row label for the first price the chart saw.
+  static const String sessionOpenLabel = 'Session open';
+
+  /// Note under the chart explaining the missing volume bars.
+  static const String volumeUnavailable = 'Volume is not part of the mock feed';
+
+  /// Label of the collapsed insights row on the stock detail screen.
+  static const String aiInsightsLabel = 'AI Insights';
+
+  /// What the insights row says when it is opened in this build.
+  static const String aiInsightsUnavailable = 'Not part of this demo build.';
+
+  /// Heading of the day range block.
+  static const String performanceLabel = 'Performance';
+
+  /// Label for the session's lowest price.
+  static const String todaysLowLabel = "Today's low";
+
+  /// Label for the session's highest price.
+  static const String todaysHighLabel = "Today's high";
+
+  /// Label for the day's change in rupees.
+  static const String dayChangeLabel = 'Day change';
+
+  /// Label for the open price.
+  static const String openLabel = 'Open';
+
+  /// Note listing the figures the mock feed does not carry.
+  static const String detailStatsUnavailable =
+      '52-week range, circuits, volume and VWAP are not in the mock feed.';
+
+  /// Shown before the first tick of a symbol arrives.
+  static const String waitingForFeed = 'Waiting for the feed';
+
   /// Exchange tag shown next to the symbol.
   static const String exchangeTag = 'NSE';
 
