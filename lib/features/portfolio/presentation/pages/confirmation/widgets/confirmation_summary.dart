@@ -27,10 +27,16 @@ class ConfirmationSummary extends StatelessWidget {
     return ListView(
       padding: responsive.all(AppDimens.spaceLg),
       children: <Widget>[
-        Icon(
-          Icons.check_circle,
-          size: responsive.square(AppDimens.iconMd * 2.5),
-          color: AppColors.gain,
+        Center(
+          child: Container(
+            padding: responsive.all(AppDimens.spaceMd),
+            decoration: const BoxDecoration(color: AppColors.gainTint, shape: BoxShape.circle),
+            child: Icon(
+              Icons.check_rounded,
+              size: responsive.square(AppDimens.iconMd * 1.8),
+              color: AppColors.gain,
+            ),
+          ),
         ),
         responsive.verticalGap(AppDimens.spaceMd),
         Text(
@@ -39,6 +45,15 @@ class ConfirmationSummary extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         responsive.verticalGap(AppDimens.spaceLg),
+        Container(
+          padding: responsive.all(AppDimens.cardPadding),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusMd)),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
+          child: Column(
+            children: <Widget>[
         _DetailRow(label: AppStrings.priceLabel, value: order.price.format()),
         _DetailRow(label: AppStrings.orderValueLabel, value: order.value.format()),
         _DetailRow(label: AppStrings.sideLabel, value: sideLabel),
@@ -48,6 +63,9 @@ class ConfirmationSummary extends StatelessWidget {
           value: DateFormatting.dateTime(order.executedAt),
         ),
         _DetailRow(label: AppStrings.orderIdLabel, value: order.id),
+            ],
+          ),
+        ),
         responsive.verticalGap(AppDimens.spaceXl),
         SizedBox(
           height: responsive.height(AppDimens.buttonHeight),

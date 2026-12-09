@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../../core/constants/app_dimens.dart';
 import '../../../../../../core/constants/app_strings.dart';
-import '../../../../../../core/widgets/app_divider.dart';
 import '../../../../../../core/router/app_routes.dart';
 import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../market/domain/entities/stock.dart';
@@ -31,12 +30,22 @@ class WatchlistSection extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final stocks = _stocksOf(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
+    return Container(
+      margin: responsive.padding(
+        horizontal: AppDimens.spaceMd,
+        vertical: AppDimens.spaceSm,
+      ),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(responsive.radius(AppDimens.radiusMd)),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
         Padding(
           padding: responsive.padding(
-            horizontal: AppDimens.spaceLg,
+            horizontal: AppDimens.spaceMd,
             vertical: AppDimens.spaceSm,
           ),
           child: Row(
@@ -115,8 +124,8 @@ class WatchlistSection extends StatelessWidget {
               );
             },
           ),
-        const AppDivider(),
-      ],
+        ],
+      ),
     );
   }
 

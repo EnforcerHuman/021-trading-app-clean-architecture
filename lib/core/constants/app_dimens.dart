@@ -98,7 +98,7 @@ abstract final class AppDimens {
   static const double pickerHeightFactor = 0.6;
 
   /// Width of the sparkline drawn inside a quote row.
-  static const double sparkWidth = 54;
+  static const double sparkWidth = 46;
 
   /// Height of the sparkline drawn inside a quote row.
   static const double sparkHeight = 26;
@@ -111,4 +111,13 @@ abstract final class AppDimens {
 
   /// Vertical padding inside a summary card.
   static const double cardPadding = 16;
+
+  /// Height of the price chart on the trade ticket.
+  static const double chartHeight = 72;
+
+  /// How many ticks the ticket chart keeps.
+  static const int chartPoints = 60;
+
+  /// Opacity of the fill under a chart line.
+  static const double chartFillOpacity = 0.14;
 }
