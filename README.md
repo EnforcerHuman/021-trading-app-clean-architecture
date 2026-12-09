@@ -99,7 +99,7 @@ Rules the code follows throughout:
 flutter test
 ```
 
-89 tests across the layers:
+110 tests across every layer:
 
 - `core/entities/money_test.dart` - integer arithmetic, Indian digit grouping, parsing,
   rounding, percentage maths.
@@ -115,6 +115,12 @@ flutter test
 - `features/portfolio/data/portfolio_repository_impl_test.dart` - buy and sell settle the
   wallet, holdings and history together, refused trades change nothing, the portfolio
   survives a restart.
+- `features/market/presentation/bloc/market_bloc_test.dart`,
+  `features/watchlist/presentation/bloc/watchlist_bloc_test.dart` and
+  `features/portfolio/presentation/bloc/ticket_bloc_test.dart` - bloc_test coverage of loading,
+  failure, tick rate, stress mode, drag reorder, inline quantity errors and order submission.
+- `features/watchlist/presentation/pages/watchlist_row_test.dart` - widget tests that a row
+  shows its own symbol's price, follows a new tick and reports taps.
 
 ## Notes
 
