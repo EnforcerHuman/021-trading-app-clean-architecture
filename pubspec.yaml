@@ -1,0 +1,33 @@
+name: trading_app
+description: "021 Trading App - Flutter take-home built with Clean Architecture and BLoC."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  bloc: ^9.0.0
+  flutter_bloc: ^9.0.0
+  equatable: ^2.0.7
+  dartz: ^0.10.1
+  get_it: ^9.0.0
+  injectable: ^3.0.0
+  go_router: ^16.0.0
+  shared_preferences: ^2.5.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.4
+  fake_async: ^1.3.1
+  build_runner: ^2.16.2
+  injectable_generator: ^3.1.4
+
+flutter:
+  uses-material-design: true
