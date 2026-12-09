@@ -11,8 +11,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:get_it/get_it.dart' as _i174;
+import 'package:hive_ce/hive.dart' as _i738;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../../features/market/data/datasources/market_feed_data_source.dart'
     as _i372;
@@ -28,10 +28,10 @@ import '../../features/market/domain/usecases/set_tick_rate.dart' as _i38;
 import '../../features/market/domain/usecases/watch_quote.dart' as _i480;
 import '../../features/market/domain/usecases/watch_tick_rate.dart' as _i993;
 import '../../features/market/presentation/bloc/market_bloc.dart' as _i1064;
+import '../../features/portfolio/data/datasources/hive_portfolio_local_data_source.dart'
+    as _i355;
 import '../../features/portfolio/data/datasources/portfolio_local_data_source.dart'
     as _i497;
-import '../../features/portfolio/data/datasources/shared_preferences_portfolio_local_data_source.dart'
-    as _i754;
 import '../../features/portfolio/data/repositories/portfolio_repository_impl.dart'
     as _i452;
 import '../../features/portfolio/domain/repositories/portfolio_repository.dart'
@@ -53,8 +53,8 @@ import '../../features/portfolio/presentation/bloc/holdings_bloc.dart' as _i315;
 import '../../features/portfolio/presentation/bloc/orders_bloc.dart' as _i308;
 import '../../features/portfolio/presentation/bloc/ticket_bloc.dart' as _i975;
 import '../../features/portfolio/presentation/bloc/wallet_bloc.dart' as _i941;
-import '../../features/watchlist/data/datasources/shared_preferences_watchlist_local_data_source.dart'
-    as _i684;
+import '../../features/watchlist/data/datasources/hive_watchlist_local_data_source.dart'
+    as _i392;
 import '../../features/watchlist/data/datasources/watchlist_local_data_source.dart'
     as _i371;
 import '../../features/watchlist/data/repositories/watchlist_repository_impl.dart'
@@ -79,7 +79,7 @@ import '../../features/watchlist/presentation/bloc/watchlist_bloc.dart'
 import '../network/network_info.dart' as _i932;
 import '../utils/clock.dart' as _i76;
 import '../utils/id_generator.dart' as _i399;
-import 'app_module.dart' as _i461;
+import 'app_module.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -89,8 +89,8 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final appModule = _$AppModule();
-    await gh.factoryAsync<_i460.SharedPreferences>(
-      () => appModule.sharedPreferences,
+    await gh.factoryAsync<_i738.Box<dynamic>>(
+      () => appModule.storageBox,
       preResolve: true,
     );
     gh.factory<_i413.ValidateOrderQuantity>(
@@ -103,6 +103,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1071.MockMarketFeedDataSource(),
     );
     gh.lazySingleton<_i76.Clock>(() => const _i76.SystemClock());
+    gh.lazySingleton<_i371.WatchlistLocalDataSource>(
+      () => _i392.HiveWatchlistLocalDataSource(gh<_i738.Box<dynamic>>()),
+    );
     gh.lazySingleton<_i881.MarketRepository>(
       () => _i521.MarketRepositoryImpl(
         gh<_i372.MarketFeedDataSource>(),
@@ -124,18 +127,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i993.WatchTickRate>(
       () => _i993.WatchTickRate(gh<_i881.MarketRepository>()),
     );
-    gh.lazySingleton<_i371.WatchlistLocalDataSource>(
-      () => _i684.SharedPreferencesWatchlistLocalDataSource(
-        gh<_i460.SharedPreferences>(),
-      ),
+    gh.lazySingleton<_i497.PortfolioLocalDataSource>(
+      () => _i355.HivePortfolioLocalDataSource(gh<_i738.Box<dynamic>>()),
     );
     gh.lazySingleton<_i974.WatchlistRepository>(
       () => _i967.WatchlistRepositoryImpl(gh<_i371.WatchlistLocalDataSource>()),
-    );
-    gh.lazySingleton<_i497.PortfolioLocalDataSource>(
-      () => _i754.SharedPreferencesPortfolioLocalDataSource(
-        gh<_i460.SharedPreferences>(),
-      ),
     );
     gh.lazySingleton<_i399.IdGenerator>(() => _i399.TimestampIdGenerator());
     gh.factory<_i535.CreateWatchlist>(
@@ -247,4 +243,4 @@ extension GetItInjectableX on _i174.GetIt {
   }
 }
 
-class _$AppModule extends _i461.AppModule {}
+class _$AppModule extends _i460.AppModule {}

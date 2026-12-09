@@ -30,13 +30,13 @@ whether anything changed.
 
 | Behaviour | Original | Now | Status |
 | --- | --- | --- | --- |
-| First run has "Favourites" with RELIANCE, TCS, INFY | `store.dart` seed | `SharedPreferencesWatchlistLocalDataSource._firstRunWatchlists` | Identical |
+| First run has "Favourites" with RELIANCE, TCS, INFY | `store.dart` seed | `HiveWatchlistLocalDataSource._firstRunWatchlists` | Identical |
 | Create, rename, delete a list | `AppStore` methods + dialogs | `CreateWatchlist`, `RenameWatchlist`, `DeleteWatchlist` + `WatchlistNameDialog` | Same, with blank-name validation in the use cases |
 | Add a stock from a picker, remove a stock | `addToWatchlist`, `removeFromWatchlist` | `AddStockToWatchlist`, `RemoveStockFromWatchlist` + `StockPickerSheet` | Same; adding a duplicate is a no-op rather than a second row |
 | Drag to reorder, keeping each row on its own price | `ReorderableListView` + index correction in the store | `ReorderWatchlistStocks` (correction in the use case) + `WatchlistSection` | Same behaviour, same correction, now unit-tested |
 | Empty states ("No watchlists yet", no stocks in a list) | inline text | `AppEmptyState` via `WatchlistsView` | Same message, shared widget |
 | Tap a row to open the ticket for that symbol | `onTap` push | `WatchlistRow.onTap` to ticket route | Same |
-| Watchlists survive a restart | `SharedPreferences` JSON | `SharedPreferencesWatchlistLocalDataSource` (same key family, `watchlists_v1`) | Same, plus a cache so a session does not re-read disk |
+| Watchlists survive a restart | `SharedPreferences` JSON | `HiveWatchlistLocalDataSource` (same key family, `watchlists_v1`, in a Hive box) | Same, plus a cache so a session does not re-read disk |
 
 ## Ticket, wallet, holdings, orders
 
@@ -49,12 +49,12 @@ whether anything changed.
 | Sell refused when the shares are not held, showing what is held | `You hold N` | `InsufficientHoldingsFailure` + `heldQuantityLabel` | Same |
 | Order executes at the price at submission, not the price on screen when the ticket opened | yes | `PlaceOrder` reads `getLastTradedPrice` at submit | Same, and covered by a test |
 | Wallet balance in the app bar on every screen | `Wallet ₹...` | `WalletBloc` + `WalletBalanceText` in the shell app bar | Same |
-| Starting balance ₹10,00,000 | `kStartingBalance` | `SharedPreferencesPortfolioLocalDataSource.startingBalancePaise` | Identical |
+| Starting balance ₹10,00,000 | `kStartingBalance` | `HivePortfolioLocalDataSource.startingBalancePaise` | Identical |
 | Holdings with invested, current value, P&L per row and a portfolio total | `holdings_screen.dart` | `HoldingsBloc`, `HoldingsView`, `HoldingsSummaryCard` | Same figures; rows also show average cost |
 | Sort holdings by P&L, symbol or value | `Sort:` control | `HoldingsSortBar` + `HoldingsBloc` sort state | Same three orders |
 | Order history, newest first | `orders_screen.dart` | `OrdersBloc`, `OrdersView` | Same |
 | Confirmation screen after an order | `Order confirmed` | `ConfirmationCubit`, `ConfirmationPage` | Same information (side, quantity, price, value, order id, time) |
-| Portfolio, holdings and orders survive a restart | one JSON document in `SharedPreferences` | one JSON document (`portfolio_v1`), written atomically per trade | Same, and a test proves a restart keeps wallet, holding and history consistent |
+| Portfolio, holdings and orders survive a restart | one JSON document in a `SharedPreferences` key | one document (`portfolio_v1`) in a Hive box, written atomically per trade | Same, and a test proves a restart keeps wallet, holding and history consistent |
 
 ## Deliberate differences
 

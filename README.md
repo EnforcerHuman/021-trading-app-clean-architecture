@@ -79,7 +79,7 @@ Each feature has the same three layers:
 - **domain** - entities, repository contracts and use cases. No Flutter import anywhere in
   this layer; it knows nothing about storage or widgets.
 - **data** - models, data sources and the repository implementation. This is the only layer
-  that knows a price comes from memory and a watchlist comes from `shared_preferences`.
+  that knows a price comes from memory and a watchlist comes from the Hive box.
 - **presentation** - BLoCs and widgets. Widgets never touch a repository; they dispatch
   events and rebuild from state.
 

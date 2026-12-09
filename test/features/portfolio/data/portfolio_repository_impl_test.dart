@@ -3,22 +3,31 @@
 // ignore_for_file: inference_failure_on_function_invocation
 import 'package:dartz/dartz.dart' show left;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:trading_app/core/entities/money.dart';
 import 'package:trading_app/core/error/failures.dart';
-import 'package:trading_app/features/portfolio/data/datasources/shared_preferences_portfolio_local_data_source.dart';
+import 'package:trading_app/core/storage/app_storage.dart';
+import 'package:trading_app/features/portfolio/data/datasources/hive_portfolio_local_data_source.dart';
 import 'package:trading_app/features/portfolio/data/repositories/portfolio_repository_impl.dart';
 import 'package:trading_app/features/portfolio/domain/entities/holding.dart';
 import 'package:trading_app/features/portfolio/domain/entities/trade_order.dart';
 import 'package:trading_app/features/portfolio/domain/entities/wallet.dart';
 
+import '../../../helpers/hive_test_helper.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late SharedPreferences preferences;
+  late Box<dynamic> box;
 
   Future<PortfolioRepositoryImpl> newRepository() async =>
-      PortfolioRepositoryImpl(SharedPreferencesPortfolioLocalDataSource(preferences));
+      PortfolioRepositoryImpl(HivePortfolioLocalDataSource(box));
+
+  setUp(() async {
+    box = await openTestBox();
+  });
+
+  tearDownAll(closeTestHive);
 
   TradeOrder order({
     String symbol = 'TCS',
@@ -47,8 +56,6 @@ void main() {
   }
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    preferences = await SharedPreferences.getInstance();
   });
 
   test('a fresh portfolio starts with ten lakh rupees and nothing else', () async {
@@ -191,8 +198,7 @@ void main() {
   });
 
   test('undecodable stored data becomes a CacheFailure', () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{'portfolio_v1': '{"wallet": 5}'});
-    preferences = await SharedPreferences.getInstance();
+    await box.put(AppStorage.portfolioKey, <String, Object>{'wallet': 5});
     final repository = await newRepository();
 
     expect(await repository.getWallet(), left(const CacheFailure()));

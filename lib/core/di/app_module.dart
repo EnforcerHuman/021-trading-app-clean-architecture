@@ -1,13 +1,15 @@
+import 'package:hive_ce/hive.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../storage/app_storage.dart';
 
 /// Third party dependencies that cannot carry injectable annotations.
 @module
 abstract class AppModule {
-  /// Opens the shared preferences store used for local persistence.
+  /// Opens the Hive box every local data source writes to.
   ///
-  /// Resolved before the app starts, so every local data source receives an
-  /// already loaded instance through its constructor.
+  /// Resolved before the app starts, so each data source receives an already
+  /// open box through its constructor and no widget ever waits on disk.
   @preResolve
-  Future<SharedPreferences> get sharedPreferences => SharedPreferences.getInstance();
+  Future<Box<dynamic>> get storageBox => AppStorage.openBox();
 }

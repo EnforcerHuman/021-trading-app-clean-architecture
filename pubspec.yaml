@@ -18,7 +18,8 @@ dependencies:
   get_it: ^9.0.0
   injectable: ^3.0.0
   go_router: ^16.0.0
-  shared_preferences: ^2.5.5
+  hive_ce: ^2.24.0
+  hive_ce_flutter: ^2.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

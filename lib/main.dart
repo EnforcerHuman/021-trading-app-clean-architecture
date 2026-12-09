@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'app.dart';
 import 'core/di/injection.dart';
@@ -9,6 +10,9 @@ import 'features/market/domain/repositories/market_repository.dart';
 /// to [TradingApp].
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Opens Hive's own directory (IndexedDB on web) before the container builds
+  // the box the local data sources are given.
+  await Hive.initFlutter();
   await configureDependencies();
   getIt<MarketRepository>().start();
   runApp(TradingApp(router: AppRouter.create()));

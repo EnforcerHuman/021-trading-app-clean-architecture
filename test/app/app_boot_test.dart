@@ -1,18 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/app.dart';
 import 'package:trading_app/core/di/injection.dart';
 import 'package:trading_app/core/router/app_router.dart';
 
+import '../helpers/hive_test_helper.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // Hive opens a real box on disk, and real I/O cannot complete inside the
+  // fake-async zone a widget test runs in, so it is opened once out here.
+  setUpAll(() async {
+    await openTestBox();
+  });
 
   tearDown(() async {
     await getIt.reset();
   });
 
   testWidgets('the real app boots on the watchlists tab', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
     await configureDependencies();
 
     await tester.pumpWidget(TradingApp(router: AppRouter.create()));
@@ -27,7 +33,6 @@ void main() {
   testWidgets('the first run watchlist shows its three seeded stocks', (
     WidgetTester tester,
   ) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
     await configureDependencies();
 
     await tester.pumpWidget(TradingApp(router: AppRouter.create()));

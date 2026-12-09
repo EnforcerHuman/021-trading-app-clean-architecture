@@ -4,28 +4,34 @@
 import 'package:dartz/dartz.dart' show left;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:trading_app/core/error/exceptions.dart';
 import 'package:trading_app/core/error/failures.dart';
-import 'package:trading_app/features/watchlist/data/datasources/shared_preferences_watchlist_local_data_source.dart';
+import 'package:trading_app/core/storage/app_storage.dart';
+import 'package:trading_app/features/watchlist/data/datasources/hive_watchlist_local_data_source.dart';
 import 'package:trading_app/features/watchlist/data/datasources/watchlist_local_data_source.dart';
 import 'package:trading_app/features/watchlist/data/models/watchlist_model.dart';
 import 'package:trading_app/features/watchlist/data/repositories/watchlist_repository_impl.dart';
 import 'package:trading_app/features/watchlist/domain/entities/watchlist.dart';
+
+import '../../../helpers/hive_test_helper.dart';
 
 class _MockLocalDataSource extends Mock implements WatchlistLocalDataSource {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('with shared preferences', () {
-    setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  group('with hive storage', () {
+    late Box<dynamic> box;
+
+    setUp(() async {
+      box = await openTestBox();
+    });
+
+    tearDownAll(closeTestHive);
 
     test('first run gives one Favourites watchlist with three stocks', () async {
-      final preferences = await SharedPreferences.getInstance();
-      final repository = WatchlistRepositoryImpl(
-        SharedPreferencesWatchlistLocalDataSource(preferences),
-      );
+      final repository = WatchlistRepositoryImpl(HiveWatchlistLocalDataSource(box));
 
       final result = await repository.getWatchlists();
 
@@ -40,17 +46,12 @@ void main() {
     });
 
     test('a saved change survives a new repository instance', () async {
-      final preferences = await SharedPreferences.getInstance();
-      final first = WatchlistRepositoryImpl(
-        SharedPreferencesWatchlistLocalDataSource(preferences),
-      );
+      final first = WatchlistRepositoryImpl(HiveWatchlistLocalDataSource(box));
       await first.saveWatchlists(<Watchlist>[
         Watchlist(id: 'default', name: 'Core', symbols: <String>['SBIN']),
       ]);
 
-      final second = WatchlistRepositoryImpl(
-        SharedPreferencesWatchlistLocalDataSource(preferences),
-      );
+      final second = WatchlistRepositoryImpl(HiveWatchlistLocalDataSource(box));
       final result = await second.getWatchlists();
 
       result.fold(
@@ -63,11 +64,8 @@ void main() {
     });
 
     test('undecodable stored data becomes a CacheFailure', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{'watchlists_v1': 'not json'});
-      final preferences = await SharedPreferences.getInstance();
-      final repository = WatchlistRepositoryImpl(
-        SharedPreferencesWatchlistLocalDataSource(preferences),
-      );
+      await box.put(AppStorage.watchlistsKey, 'not json');
+      final repository = WatchlistRepositoryImpl(HiveWatchlistLocalDataSource(box));
 
       expect(await repository.getWatchlists(), left(const CacheFailure()));
     });
