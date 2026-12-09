@@ -1,3 +1,6 @@
+// dartz helpers (left/right) infer their type from the expect matcher context,
+// which the analyzer cannot see through in tests.
+// ignore_for_file: inference_failure_on_function_invocation
 import 'package:dartz/dartz.dart' show left, right;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -132,9 +135,9 @@ void main() {
 
       expect(
         result,
-        left(InsufficientBalanceFailure(
-          requiredAmount: const Money.fromPaise(1230000),
-          availableBalance: const Money.fromPaise(1000000),
+        left(const InsufficientBalanceFailure(
+          requiredAmount: Money.fromPaise(1230000),
+          availableBalance: Money.fromPaise(1000000),
         )),
       );
       verifyNever(() => portfolio.executeOrder(any()));
