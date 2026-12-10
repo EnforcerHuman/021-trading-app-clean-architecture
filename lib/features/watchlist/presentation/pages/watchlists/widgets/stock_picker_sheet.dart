@@ -18,6 +18,10 @@ Future<String?> showStockPickerSheet({
     showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
+      // The shell draws its own bottom navigation bar, so the sheet has to be
+      // pushed on the root navigator: otherwise the last rows scroll under the
+      // bar and the final stock is cut in half.
+      useRootNavigator: true,
       builder: (BuildContext sheetContext) =>
           _StockPickerSheet(stocks: stocks, addedSymbols: addedSymbols),
     );

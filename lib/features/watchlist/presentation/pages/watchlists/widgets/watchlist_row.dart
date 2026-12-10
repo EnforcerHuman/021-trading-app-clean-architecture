@@ -102,12 +102,19 @@ class _WatchlistRowState extends State<WatchlistRow> {
           padding: responsive.padding(horizontal: AppDimens.spaceLg),
           child: Row(
             children: <Widget>[
-              Expanded(
+              Flexible(
+                flex: 5,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(widget.symbol, style: textTheme.labelMedium),
+                    Text(
+                      widget.symbol,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelMedium,
+                    ),
                     Text(
                       widget.name,
                       maxLines: AppDimens.maxNameLines,
@@ -119,17 +126,20 @@ class _WatchlistRowState extends State<WatchlistRow> {
               ),
               if (_prices.length > 1)
                 Padding(
-                  padding: responsive.padding(horizontal: AppDimens.spaceMd),
+                  padding: responsive.padding(horizontal: AppDimens.spaceXs),
                   child: Sparkline(prices: List<int>.unmodifiable(_prices), color: _sparkColor),
                 ),
               if (quote != null) PriceChangeCell(quote: quote),
               IconButton(
                 onPressed: widget.onOpenDetail,
                 tooltip: AppStrings.stockDetailTooltip,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                 icon: Icon(
                   Icons.candlestick_chart_outlined,
                   size: responsive.square(AppDimens.iconSm),
-                  color: colorScheme.outline,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               ReorderableDragStartListener(
@@ -139,17 +149,20 @@ class _WatchlistRowState extends State<WatchlistRow> {
                   child: Icon(
                     Icons.drag_indicator_rounded,
                     size: responsive.square(AppDimens.iconMd),
-                    color: colorScheme.outline,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
               IconButton(
                 onPressed: widget.onRemove,
                 tooltip: AppStrings.delete,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                 icon: Icon(
                   Icons.close_rounded,
                   size: responsive.square(AppDimens.iconSm),
-                  color: colorScheme.outline,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
