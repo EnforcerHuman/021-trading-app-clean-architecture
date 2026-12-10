@@ -96,14 +96,28 @@ void main() {
     mark('03 picker opened');
     await shot('03-picker-opened');
     await dump(tester, '03-picker');
-    var missing = <String>[];
-    for (final symbol in const <String>[
+    // The sheet scrolls, so collect the symbols across a few scrolls.
+    const allSymbols = <String>[
       'RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK',
       'SBIN', 'ITC', 'LT', 'BHARTIARTL', 'AXISBANK',
-    ]) {
-      if (find.text(symbol).evaluate().isEmpty) missing.add(symbol);
+    ];
+    final seen = <String>{};
+    for (var pass = 0; pass < 5; pass++) {
+      for (final symbol in allSymbols) {
+        if (find.text(symbol).evaluate().isNotEmpty) seen.add(symbol);
+      }
+      if (seen.length == allSymbols.length) break;
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -240), warnIfMissed: false);
+      await settle(tester, 500);
     }
-    expect(missing, isEmpty, reason: 'picker should list all ten stocks');
+    print('PICKER saw ${seen.length}/10: ${seen.toList()..sort()}');
+    expect(seen.length, allSymbols.length, reason: 'picker should list all ten stocks across its scroll');
+    // Back to the top of the sheet before picking a stock.
+    for (var pass = 0; pass < 5; pass++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 240), warnIfMissed: false);
+      await settle(tester, 300);
+    }
+    await dump(tester, '04-picker-scrolled');
     mark('04 picker lists all ten symbols');
     await shot('04-picker-lists-all-ten-symbols');
     await tapAny(tester, <String>['TCS']);
