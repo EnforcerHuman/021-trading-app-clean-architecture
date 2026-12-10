@@ -3,6 +3,9 @@ name: Device tests
 # Runs the app on a real Android runtime (emulator) and a real iOS runtime
 # (simulator) and walks the assignment flows with integration tests. Screenshots
 # are grabbed from the device while the test runs and uploaded as artifacts.
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -38,6 +41,9 @@ jobs:
           disable-animations: false
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash tool/device_run.sh android emulator-5554
+      - name: Publish evidence to the qa-android branch
+        if: always()
+        run: bash tool/publish_evidence.sh qa-android artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +69,9 @@ jobs:
           xcrun simctl bootstatus "$DEV" -b || true
       - name: Run the flows on the simulator
         run: bash tool/device_run.sh ios "$SIM"
+      - name: Publish evidence to the qa-ios branch
+        if: always()
+        run: bash tool/publish_evidence.sh qa-ios artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

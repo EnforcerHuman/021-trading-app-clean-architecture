@@ -21,7 +21,7 @@ shot() {
   fi
 }
 
-flutter test integration_test/app_flows_test.dart -d "$DEVICE" > "$OUT/test.log" 2>&1 &
+flutter test integration_test/app_flows_test.dart -d "$DEVICE" --reporter expanded > "$OUT/test.log" 2>&1 &
 TESTPID=$!
 n=0
 while kill -0 "$TESTPID" 2>/dev/null; do
