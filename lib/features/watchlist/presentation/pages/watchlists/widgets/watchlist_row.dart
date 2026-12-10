@@ -124,11 +124,23 @@ class _WatchlistRowState extends State<WatchlistRow> {
                   ],
                 ),
               ),
-              if (_prices.length > 1)
-                Padding(
-                  padding: responsive.padding(horizontal: AppDimens.spaceXs),
-                  child: Sparkline(prices: List<int>.unmodifiable(_prices), color: _sparkColor),
+              if (_prices.length > 1) ...<Widget>[
+                SizedBox(width: responsive.width(AppDimens.spaceSm)),
+                // A fixed box the line cannot grow out of: the name column
+                // takes the slack on this side, the price column keeps its own
+                // width, and the clip keeps the line off the change text.
+                SizedBox(
+                  width: responsive.width(AppDimens.sparkWidth),
+                  height: responsive.height(AppDimens.sparkHeight),
+                  child: ClipRect(
+                    child: Sparkline(
+                      prices: List<int>.unmodifiable(_prices),
+                      color: _sparkColor,
+                    ),
+                  ),
                 ),
+                SizedBox(width: responsive.width(AppDimens.spaceMd)),
+              ],
               if (quote != null) PriceChangeCell(quote: quote),
               IconButton(
                 onPressed: widget.onOpenDetail,

@@ -70,6 +70,17 @@ class _SparklinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
+    // The box the caller gives us is the whole room the line gets. Clip to it
+    // and keep the stroke inside it, so a busy line can never bleed into the
+    // price column sitting next to it.
+    canvas.clipRect(Offset.zero & size);
+    final inset = strokeWidth / 2;
+    final left = inset;
+    final right = size.width - inset;
+    final top = inset;
+    final bottom = size.height - inset;
+    if (right <= left || bottom <= top) return;
+
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -79,8 +90,8 @@ class _SparklinePainter extends CustomPainter {
 
     if (prices.length < 2) {
       canvas.drawLine(
-        Offset(0, size.height / 2),
-        Offset(size.width, size.height / 2),
+        Offset(left, size.height / 2),
+        Offset(right, size.height / 2),
         paint,
       );
       return;
@@ -93,12 +104,12 @@ class _SparklinePainter extends CustomPainter {
       if (price > highest) highest = price;
     }
     final span = (highest - lowest).toDouble();
-    final stepX = size.width / (prices.length - 1);
+    final stepX = (right - left) / (prices.length - 1);
     final path = Path();
     for (var index = 0; index < prices.length; index++) {
       final ratio = span == 0 ? 0.5 : (prices[index] - lowest) / span;
-      final x = stepX * index;
-      final y = size.height - (ratio * size.height);
+      final x = left + stepX * index;
+      final y = bottom - (ratio * (bottom - top));
       if (index == 0) {
         path.moveTo(x, y);
       } else {
@@ -108,8 +119,8 @@ class _SparklinePainter extends CustomPainter {
     canvas.drawPath(path, paint);
     if (!filled) return;
     final area = Path.from(path)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
+      ..lineTo(right, size.height)
+      ..lineTo(left, size.height)
       ..close();
     canvas.drawPath(
       area,

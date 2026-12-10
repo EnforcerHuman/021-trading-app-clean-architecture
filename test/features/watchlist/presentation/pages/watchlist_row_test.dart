@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:trading_app/core/constants/app_dimens.dart';
 import 'package:trading_app/core/entities/money.dart';
 import 'package:trading_app/core/entities/price_direction.dart';
 import 'package:trading_app/core/theme/app_theme.dart';
 import 'package:trading_app/core/usecases/usecase.dart';
+import 'package:trading_app/core/utils/app_responsive.dart';
+import 'package:trading_app/core/widgets/sparkline.dart';
 import 'package:trading_app/features/market/domain/entities/quote.dart';
 import 'package:trading_app/features/market/domain/entities/stock.dart';
 import 'package:trading_app/features/market/domain/usecases/get_stocks.dart';
@@ -17,6 +20,7 @@ import 'package:trading_app/features/market/domain/usecases/set_tick_rate.dart';
 import 'package:trading_app/features/market/domain/usecases/watch_quote.dart';
 import 'package:trading_app/features/market/domain/usecases/watch_tick_rate.dart';
 import 'package:trading_app/features/market/presentation/bloc/market_bloc.dart';
+import 'package:trading_app/features/market/presentation/pages/market/widgets/price_change_cell.dart';
 import 'package:trading_app/features/watchlist/presentation/pages/watchlists/widgets/watchlist_row.dart';
 
 class _MockGetStocks extends Mock implements GetStocks {}
@@ -73,7 +77,12 @@ void main() {
     await infyQuotes.close();
   });
 
-  Future<void> pumpRow(WidgetTester tester, {VoidCallback? onTap}) async {
+  Future<void> pumpRow(
+    WidgetTester tester, {
+    VoidCallback? onTap,
+    String symbol = 'TCS',
+    String name = 'Tata Consultancy Services',
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -82,8 +91,8 @@ void main() {
           child: Scaffold(
             body: WatchlistRow(
               index: 0,
-              symbol: 'TCS',
-              name: 'Tata Consultancy Services',
+              symbol: symbol,
+              name: name,
               onTap: onTap ?? () {},
               onOpenDetail: () {},
               onRemove: () {},
@@ -129,5 +138,41 @@ void main() {
     await tester.pump();
 
     expect(taps, 1);
+  });
+
+  testWidgets('the sparkline stays inside its own box at phone width', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(402 * 3, 874 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpRow(tester, symbol: 'RELIANCE', name: 'Reliance Industries');
+    for (var tick = 0; tick < 8; tick++) {
+      infyQuotes.add(quoteFor('RELIANCE', 294575 + tick * 125));
+      await tester.pump();
+    }
+    await tester.pump();
+
+    final spark = tester.getRect(find.byType(Sparkline));
+    final price = tester.getRect(find.byType(PriceChangeCell));
+    expect(
+      price.left - spark.right,
+      greaterThanOrEqualTo(8),
+      reason: 'the line needs a real gap before the price column',
+    );
+    expect(
+      spark.width,
+      moreOrLessEquals(const AppResponsive(screenWidth: 402).width(AppDimens.sparkWidth), epsilon: 0.01),
+      reason: 'the sparkline box is fixed, it cannot grow into its neighbours',
+    );
+    expect(
+      find.ancestor(of: find.byType(Sparkline), matching: find.byType(ClipRect)),
+      findsOneWidget,
+      reason: 'the line is clipped to its own box',
+    );
+
+    final symbol = tester.widget<Text>(find.text('RELIANCE'));
+    expect(symbol.maxLines, 1);
+    expect(symbol.softWrap, isFalse);
   });
 }
