@@ -1,0 +1,100 @@
+name: Device tests
+
+# Runs the app on a real Android runtime (emulator) and a real iOS runtime
+# (simulator) and walks the assignment flows with integration tests. Screenshots
+# are grabbed from the device while the test runs and uploaded as artifacts.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android emulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set +e
+            mkdir -p artifacts/screens
+            ( flutter test integration_test/app_flows_test.dart -d emulator-5554 > artifacts/test.log 2>&1; echo $? > artifacts/exit ) &
+            TESTPID=$!
+            i=0
+            while kill -0 $TESTPID 2>/dev/null; do
+              i=$((i+1))
+              adb exec-out screencap -p > "artifacts/screens/android-$i.png" 2>/dev/null
+              sleep 3
+            done
+            wait $TESTPID
+            adb logcat -d > artifacts/logcat.txt 2>/dev/null
+            echo "---- test log ----"
+            cat artifacts/test.log
+            exit $(cat artifacts/exit)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-device-run
+          path: artifacts
+          if-no-files-found: warn
+
+  ios:
+    name: iOS simulator
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Boot an iPhone simulator
+        run: |
+          xcrun simctl list devices available
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for v in d.values() for x in v if 'iPhone' in x['name']][0])")
+          echo "SIM=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" || true
+          xcrun simctl bootstatus "$DEV" -b || true
+      - name: Run the flows on the simulator
+        run: |
+          set +e
+          mkdir -p artifacts/screens
+          ( flutter test integration_test/app_flows_test.dart -d "$SIM" > artifacts/test.log 2>&1; echo $? > artifacts/exit ) &
+          TESTPID=$!
+          i=0
+          while kill -0 $TESTPID 2>/dev/null; do
+            i=$((i+1))
+            xcrun simctl io booted screenshot "artifacts/screens/ios-$i.png" 2>/dev/null
+            sleep 3
+          done
+          wait $TESTPID
+          echo "---- test log ----"
+          cat artifacts/test.log
+          exit $(cat artifacts/exit)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-device-run
+          path: artifacts
+          if-no-files-found: warn
