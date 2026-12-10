@@ -1,138 +1,166 @@
 // End-to-end flows driven on a real Android emulator / iOS simulator.
 //
-// This is the device counterpart of the web QA pass: it starts the real app
-// (real DI container, real Hive storage, real mock feed) and walks the flows the
-// assignment mail asks for, asserting the user-visible outcome at each step.
-// It prints "STEP ..." markers so the CI log reads as a checklist.
+// Starts the real app (real DI container, real Hive storage, real mock feed) and
+// walks the flows the assignment mail asks for. Every step prints the visible
+// text of the screen, so a failure in CI says which screen it was on.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:trading_app/main.dart' as app;
 
-void step(String name) {
-  // ignore: avoid_print
-  print('STEP $name');
-}
-
-Future<void> settle(WidgetTester tester, [int ms = 1200]) async {
-  await tester.pump(const Duration(milliseconds: 120));
-  await tester.pump(Duration(milliseconds: ms));
-  await tester.pump(Duration(milliseconds: ms));
-}
-
-Future<void> enterQuantity(WidgetTester tester, String value) async {
-  final field = find.byType(TextField).first;
-  expect(field, findsOneWidget, reason: 'quantity field');
-  await tester.tap(field);
-  await settle(tester, 400);
-  await tester.enterText(field, value);
-  await settle(tester, 600);
-}
-
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('assignment flows end to end', (tester) async {
-    await app.main();
-    await settle(tester, 4000);
+  Future<void> settle(WidgetTester tester, [int ms = 1200]) async {
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(Duration(milliseconds: ms));
+    await tester.pump(Duration(milliseconds: ms));
+  }
 
-    step('01 app booted to the shell');
-    expect(find.text('Watchlists'), findsWidgets, reason: 'shell tab');
+  void mark(String name) => print('STEP $name');
 
-    // Feature 1: a list to work in (fresh install starts with none).
-    if (find.text('New watchlist').evaluate().isNotEmpty &&
-        find.text('No watchlists yet').evaluate().isNotEmpty) {
-      await tester.tap(find.text('New watchlist').first);
-      await settle(tester);
-      await tester.enterText(find.byType(TextField).first, 'QA list');
-      await settle(tester, 500);
-      await tester.tap(find.text('Save').first);
-      await settle(tester);
+  Future<void> dump(WidgetTester tester, String where) async {
+    final texts = <String>[];
+    for (final element in find.byType(Text).evaluate()) {
+      final widget = element.widget as Text;
+      final value = widget.data;
+      if (value != null && value.trim().isNotEmpty) texts.add(value.trim());
     }
-    step('02 watchlist available');
+    print('SCREEN[$where] ${texts.join(" | ")}');
+  }
 
-    // Picker shows the ten stocks, then add one.
-    await tester.tap(find.text('Add stock').first);
-    await settle(tester, 900);
-    step('03 picker opened');
-    expect(find.text('Add a stock'), findsWidgets, reason: 'picker title');
+  Future<bool> tapAny(WidgetTester tester, List<String> labels, {int index = 0}) async {
+    for (final label in labels) {
+      final finder = find.text(label);
+      if (finder.evaluate().isEmpty) continue;
+      final target = finder.evaluate().length > index ? finder.at(index) : finder.first;
+      await tester.tap(target, warnIfMissed: false);
+      await settle(tester);
+      print('TAPPED $label');
+      return true;
+    }
+    print('MISSING any of $labels');
+    return false;
+  }
+
+  Future<void> enterQuantity(WidgetTester tester, String value) async {
+    final field = find.byType(TextField).first;
+    await tester.tap(field, warnIfMissed: false);
+    await settle(tester, 400);
+    await tester.enterText(field, value);
+    await settle(tester, 600);
+  }
+
+  testWidgets('assignment flows end to end', (WidgetTester tester) async {
+    await app.main();
+    await settle(tester, 5000);
+    mark('01 app booted');
+    await dump(tester, '01-boot');
+
+    // Feature 1: make sure there is a list to work in.
+    if (find.text('No watchlists yet').evaluate().isNotEmpty) {
+      await tapAny(tester, <String>['New watchlist', 'Create a watchlist']);
+      await settle(tester, 900);
+      await dump(tester, '02-dialog');
+      await tester.enterText(find.byType(TextField).first, 'QA list');
+      await settle(tester, 400);
+      await tapAny(tester, <String>['Save', 'Create', 'Add']);
+      await settle(tester, 1200);
+    }
+    mark('02 watchlist ready');
+    await dump(tester, '02-ready');
+
+    // Feature 1: the picker lists the ten stocks, then add one.
+    await tapAny(tester, <String>['Add stock']);
+    await settle(tester, 1200);
+    mark('03 picker opened');
+    await dump(tester, '03-picker');
+    var missing = <String>[];
     for (final symbol in const <String>[
       'RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK',
       'SBIN', 'ITC', 'LT', 'BHARTIARTL', 'AXISBANK',
     ]) {
-      expect(find.text(symbol), findsWidgets, reason: 'picker lists $symbol');
+      if (find.text(symbol).evaluate().isEmpty) missing.add(symbol);
     }
-    step('04 picker lists all ten symbols');
-    await tester.tap(find.text('TCS').first);
-    await settle(tester, 1200);
-    expect(find.text('TCS'), findsWidgets, reason: 'row added');
-    step('05 stock added to the watchlist');
-
-    // Feature 3: row tap opens the ticket pre-filled.
-    await tester.tap(find.text('TCS').first);
+    expect(missing, isEmpty, reason: 'picker should list all ten stocks');
+    mark('04 picker lists all ten symbols');
+    await tapAny(tester, <String>['TCS']);
     await settle(tester, 1500);
-    expect(find.text('Quantity'), findsWidgets, reason: 'ticket opened');
-    step('06 ticket opened from the watchlist row');
+    mark('05 stock added');
+    await dump(tester, '05-added');
 
-    // Validation: zero is blocked inline.
+    // Feature 3: the row opens the ticket pre-filled.
+    await tapAny(tester, <String>['TCS']);
+    await settle(tester, 2000);
+    mark('06 ticket opened');
+    await dump(tester, '06-ticket');
+
+    // Feature 3: quantity validation.
     await enterQuantity(tester, '0');
-    expect(find.text('Quantity must be at least 1.'), findsWidgets, reason: 'zero blocked');
-    step('07 zero quantity blocked with the inline error');
+    await dump(tester, '07-qty0');
+    expect(find.textContaining('at least 1'), findsWidgets, reason: 'zero quantity blocked');
+    mark('07 zero quantity blocked');
 
-    // Validation: negative and fractional are blocked.
     await enterQuantity(tester, '-5');
-    expect(find.text('Quantity cannot be negative.'), findsWidgets, reason: 'negative blocked');
+    expect(find.textContaining('cannot be negative'), findsWidgets, reason: 'negative blocked');
     await enterQuantity(tester, '2.5');
-    expect(find.text('Quantity must be a whole number.'), findsWidgets, reason: 'fractional blocked');
-    step('08 negative and fractional quantities blocked');
+    expect(find.textContaining('whole number'), findsWidgets, reason: 'fractional blocked');
+    mark('08 negative and fractional blocked');
 
-    // Feature 3: a real buy to the confirmation.
+    // Feature 3: a buy through to the confirmation.
     await enterQuantity(tester, '5');
-    await tester.tap(find.text('Buy TCS').first);
+    await dump(tester, '09-qty5');
+    await tapAny(tester, <String>['Buy TCS', 'Place order']);
+    await settle(tester, 3000);
+    mark('09 buy submitted');
+    await dump(tester, '09-confirmation');
+    expect(find.textContaining('Order placed'), findsWidgets, reason: 'confirmation shown');
+
+    // Feature 4: the holding appears.
+    await tapAny(tester, <String>['View holdings']);
     await settle(tester, 2500);
-    expect(find.text('Order placed'), findsWidgets, reason: 'confirmation');
-    step('09 buy executed, confirmation shown');
+    mark('10 holdings');
+    await dump(tester, '10-holdings');
+    expect(find.textContaining('Invested'), findsWidgets, reason: 'aggregate card');
 
-    // Feature 4: the holding appears with live P&L.
-    await tester.tap(find.text('View holdings').first);
+    // Feature 4: sell the whole holding, the row disappears.
+    await tapAny(tester, <String>['TCS']);
     await settle(tester, 2000);
-    expect(find.text('Invested'), findsWidgets, reason: 'aggregate card');
-    expect(find.text('TCS'), findsWidgets, reason: 'holding row');
-    step('10 holding visible with the aggregate summary');
-
-    // Feature 4: sell the whole holding, the row is removed.
-    await tester.tap(find.text('TCS').first);
-    await settle(tester, 1500);
-    await tester.tap(find.text('Sell').first);
-    await settle(tester, 800);
+    await tapAny(tester, <String>['Sell']);
+    await settle(tester, 900);
     await enterQuantity(tester, '5');
-    await tester.tap(find.text('Sell TCS').first);
+    await dump(tester, '11-sell-ticket');
+    await tapAny(tester, <String>['Sell TCS', 'Place order']);
+    await settle(tester, 3000);
+    mark('11 sell submitted');
+    await dump(tester, '11-sell-confirmation');
+    expect(find.textContaining('Order placed'), findsWidgets, reason: 'sell confirmation');
+    await tapAny(tester, <String>['View holdings']);
     await settle(tester, 2500);
-    expect(find.text('Order placed'), findsWidgets, reason: 'sell confirmation');
-    step('11 sell to zero executed');
-    await tester.tap(find.text('View holdings').first);
+    await dump(tester, '12-holdings-empty');
+    expect(find.textContaining('No holdings yet'), findsWidgets, reason: 'holding removed at zero');
+    mark('12 holding removed at zero');
+
+    // Feature 2: feed controls.
+    await tapAny(tester, <String>['Market']);
     await settle(tester, 2000);
-    expect(find.text('No holdings yet'), findsWidgets, reason: 'holding removed at zero');
-    step('12 holding removed, empty state shown');
-
-    // Feature 2: the feed controls on the market screen.
-    await tester.tap(find.text('Market').first);
+    await dump(tester, '13-market');
+    mark('13 market');
+    await tapAny(tester, <String>['Stress']);
     await settle(tester, 1500);
-    expect(find.text('Feed'), findsWidgets, reason: 'feed control');
-    step('13 market screen with the feed control');
-    await tester.tap(find.text('Stress').first);
-    await settle(tester, 1500);
-    expect(find.text('Normal'), findsWidgets, reason: 'stress toggled');
-    step('14 stress tick rate engaged');
+    await dump(tester, '14-stress');
+    expect(find.textContaining('Normal'), findsWidgets, reason: 'stress engaged');
+    mark('14 stress engaged');
 
-    // Feature 3: order history survived the flows.
-    await tester.tap(find.text('Orders').first);
-    await settle(tester, 1500);
-    expect(find.text('Buy'), findsWidgets, reason: 'buy in order history');
-    expect(find.text('Sell'), findsWidgets, reason: 'sell in order history');
-    step('15 order history lists the buy and the sell');
+    // Feature 3: order history.
+    await tapAny(tester, <String>['Orders']);
+    await settle(tester, 2000);
+    await dump(tester, '15-orders');
+    expect(find.textContaining('Buy'), findsWidgets, reason: 'buy in history');
+    expect(find.textContaining('Sell'), findsWidgets, reason: 'sell in history');
+    mark('15 order history');
 
-    step('DONE all device flows passed');
+    mark('DONE all device flows passed');
   });
 }

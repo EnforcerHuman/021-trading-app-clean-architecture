@@ -43,7 +43,7 @@ jobs:
           script: bash tool/device_run.sh android emulator-5554
       - name: Publish evidence to the qa-android branch
         if: always()
-        run: bash tool/publish_evidence.sh qa-android artifacts
+        run: bash tool/publish_evidence.sh qa-android-${{ github.run_id }} artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,7 +71,7 @@ jobs:
         run: bash tool/device_run.sh ios "$SIM"
       - name: Publish evidence to the qa-ios branch
         if: always()
-        run: bash tool/publish_evidence.sh qa-ios artifacts
+        run: bash tool/publish_evidence.sh qa-ios-${{ github.run_id }} artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
