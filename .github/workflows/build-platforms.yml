@@ -1,0 +1,73 @@
+name: Build for iOS and web
+
+# The APK workflow proves Android. These two jobs prove the same source builds on
+# Apple's toolchain and for the browser, so the app is not only an Android app
+# that happens to be written in Flutter.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS build (no codesign)
+    runs-on: macos-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Show the toolchain
+        run: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+
+      - name: Build the iOS app without signing
+        run: flutter build ios --release --no-codesign
+
+      - name: Upload the built app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Runner-ios
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build for the browser
+        run: flutter build web --release
+
+      - name: Upload the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+          if-no-files-found: error
