@@ -6,21 +6,29 @@ import '../../../../../../core/utils/app_responsive.dart';
 import '../../../../../market/domain/entities/stock.dart';
 
 /// Shows the stock picker and resolves with the chosen symbol, or null.
+///
+/// The sheet always lists every stock the app carries, so the picker answers
+/// "what can I add" and "what is already in this list" in one place. Stocks in
+/// [addedSymbols] are shown ticked and cannot be tapped again.
 Future<String?> showStockPickerSheet({
   required BuildContext context,
   required List<Stock> stocks,
+  required Set<String> addedSymbols,
 }) =>
     showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
-      builder: (BuildContext sheetContext) => _StockPickerSheet(stocks: stocks),
+      builder: (BuildContext sheetContext) =>
+          _StockPickerSheet(stocks: stocks, addedSymbols: addedSymbols),
     );
 
-/// Bottom sheet listing the stocks that can still be added to a watchlist.
+/// Bottom sheet listing every stock, with the ones already in the watchlist
+/// marked and disabled.
 class _StockPickerSheet extends StatelessWidget {
-  const _StockPickerSheet({required this.stocks});
+  const _StockPickerSheet({required this.stocks, required this.addedSymbols});
 
   final List<Stock> stocks;
+  final Set<String> addedSymbols;
 
   @override
   Widget build(BuildContext context) {
@@ -39,29 +47,32 @@ class _StockPickerSheet extends StatelessWidget {
               padding: responsive.padding(vertical: AppDimens.spaceSm),
               child: Text(AppStrings.stockPickerTitle, style: textTheme.titleMedium),
             ),
-            if (stocks.isEmpty)
-              Padding(
-                padding: responsive.all(AppDimens.spaceLg),
-                child: Text(
-                  AppStrings.emptyWatchlistBody,
-                  style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-              )
-            else
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: stocks.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final stock = stocks[index];
-                    return ListTile(
-                      title: Text(stock.symbol, style: textTheme.labelMedium),
-                      subtitle: Text(stock.name, style: textTheme.bodySmall),
-                      onTap: () => Navigator.of(context).pop(stock.symbol),
-                    );
-                  },
-                ),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: stocks.length,
+                itemBuilder: (BuildContext context, int index) {
+                  final stock = stocks[index];
+                  final isAdded = addedSymbols.contains(stock.symbol);
+                  return ListTile(
+                    enabled: !isAdded,
+                    title: Text(stock.symbol, style: textTheme.labelMedium),
+                    subtitle: Text(
+                      isAdded ? AppStrings.stockPickerAlreadyAdded : stock.name,
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: isAdded
+                        ? Icon(
+                            Icons.check,
+                            size: responsive.square(AppDimens.iconSm),
+                            color: colorScheme.primary,
+                          )
+                        : null,
+                    onTap: isAdded ? null : () => Navigator.of(context).pop(stock.symbol),
+                  );
+                },
               ),
+            ),
           ],
         ),
       ),

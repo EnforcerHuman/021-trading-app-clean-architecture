@@ -343,20 +343,6 @@ class _StockDetailPageState extends State<StockDetailPage> {
     return '$buffer$rest,$last3';
   }
 
-  /// A short, derived line for the insights row. Labelled as demo data because
-  /// it is computed from the generated series, not from a research service.
-  String _insightsText() {
-    final candles = _dayCandles;
-    if (candles.isEmpty) return AppStrings.aiInsightsUnavailable;
-    final closes = candles.map((Candle c) => c.close).toList();
-    final window = closes.length <= 20 ? closes : closes.sublist(closes.length - 20);
-    final average = (window.fold<int>(0, (int a, int b) => a + b) / window.length).round();
-    final gap = average == 0 ? 0 : ((_lastPrice.paise - average) * 100 / average).round();
-    final side = gap >= 0 ? 'above' : 'below';
-    return 'Demo data: the price is ${gap.abs()}% $side its 20 candle average on the '
-        '${_range.label} range, and the session VWAP is ${_vwap.format()}.';
-  }
-
   List<Widget> _headerIcons() => <Widget>[
         IconButton(
           onPressed: () => context.go(AppRoutes.orders),

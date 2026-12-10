@@ -74,6 +74,7 @@ abstract final class AppStrings {
   static const String addStock = 'Add stock';
   static const String watchlistNameLabel = 'Watchlist name';
   static const String stockPickerTitle = 'Add a stock';
+  static const String stockPickerAlreadyAdded = 'Already in this list';
   static const String emptyWatchlistsTitle = 'No watchlists yet';
   static const String emptyWatchlistsBody =
       'Create a watchlist to follow live prices for the stocks you care about.';

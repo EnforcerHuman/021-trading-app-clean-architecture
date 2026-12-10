@@ -31,10 +31,11 @@ flutter test
 
 **Market** - ten stocks, each ticking on its own price stream. A slider sets the feed rate
 from 1 to 200 ticks per second and a stress button jumps straight to 100 ticks per second so
-the list can be watched under load. Every price is an integer number of paise, so a price that
+the list can be watched under load. The Load section below carries the measured numbers. Every price is an integer number of paise, so a price that
 ticks thousands of times never drifts the way floating point would.
 
-**Watchlists** - create, rename and delete lists; add stocks from a picker; remove a stock;
+**Watchlists** - create, rename and delete lists; add stocks from a picker that lists all ten
+and ticks off the ones already in the list; remove a stock;
 drag to reorder. Each row follows its own symbol's stream, so reordering a row can never bind
 it to another stock's price. Everything is saved on the device and comes back after a restart.
 The first run starts with a "Favourites" list holding RELIANCE, TCS and INFY.
@@ -52,6 +53,26 @@ summary above it can never disagree.
 bought or sold at which price.
 
 The wallet starts at ₹10,00,000.
+
+## Load
+
+The realtime claim is measured, not asserted. `flutter test` prints these two lines:
+
+```
+FEED_STRESS rate=100/s window=2s totalTicks=193 ticksPerSecond=96.5 minPerSymbolPerSecond=6.5
+MARKET_STRESS frames=240 rate=100/s median=0.03ms p95=4.03ms max=7.87ms
+```
+
+- The feed really does deliver the stress rate: 96.5 ticks a second across the ten stocks, and
+  never fewer than 6.5 a second on the quietest symbol, so the assignment's "5+ ticks/sec per
+  stock, 50+ overall" holds with room to spare.
+- With the market screen open at that rate, every one of 240 frames was timed: median 0.03 ms,
+  95th percentile about 4 ms, worst about 8 ms, against the 16.7 ms a 60 fps frame has. Those
+  are widget-test harness numbers from a development machine, not device frame timings, and
+  they move a little between runs.
+- The test fails if the p95 goes above 50 ms, which is the guard against a change that starts
+  rebuilding the whole list on every tick. Each row listens to its own symbol's stream, so a
+  tick rebuilds one row.
 
 ## Architecture
 
@@ -99,7 +120,7 @@ Rules the code follows throughout:
 flutter test
 ```
 
-110 tests across every layer:
+140 tests across every layer:
 
 - `core/entities/money_test.dart` - integer arithmetic, Indian digit grouping, parsing,
   rounding, percentage maths.
@@ -121,6 +142,10 @@ flutter test
   failure, tick rate, stress mode, drag reorder, inline quantity errors and order submission.
 - `features/watchlist/presentation/pages/watchlist_row_test.dart` - widget tests that a row
   shows its own symbol's price, follows a new tick and reports taps.
+- `features/watchlist/presentation/pages/stock_picker_sheet_test.dart` - the picker lists all
+  ten stocks, marks the ones already added and refuses to add one twice.
+- `perf/market_stress_test.dart` - the load numbers below: ticks delivered at the stress rate
+  and the time every frame takes on the market screen while it runs.
 
 ## Notes
 
@@ -131,8 +156,10 @@ flutter test
   already map a negative answer to `NetworkFailure`, so wiring a real connectivity check later
   needs no other change.
 - Prices are integers of paise (`Money`), never `double`.
-- The watchlist uses `ReorderableListView.onReorder`, which Flutter 3.41+ marks deprecated in
-  favour of `onReorderItem`. The app targets the 3.35 line (the SDK range in `pubspec.yaml`),
-  where `onReorderItem` does not exist yet, so the older callback is kept for compatibility.
-  The drop-index correction it requires already lives in `ReorderWatchlistStocks`, so moving to
-  the newer callback later is a one-line change in the widget.
+- The watchlist uses `ReorderableListView.onReorder`. Newer Flutter releases deprecate that
+  callback in favour of `onReorderItem`, but the older one still works and the drop-index
+  correction it needs already lives in `ReorderWatchlistStocks`, so moving over later is a
+  one-line change in the widget.
+- Toolchain: the app is built and tested on Flutter 3.50.2 stable (Dart 3.9), which is what
+  `.github/workflows/release-apk.yml` pins. `pubspec.yaml` requires Dart `^3.9.2` and sets no
+  Flutter version of its own.

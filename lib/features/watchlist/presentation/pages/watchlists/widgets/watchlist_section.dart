@@ -144,9 +144,11 @@ class WatchlistSection extends StatelessWidget {
   }
 
   Future<void> _addStock(BuildContext context, List<Stock> stocks) async {
-    final available =
-        stocks.where((Stock stock) => !watchlist.contains(stock.symbol)).toList(growable: false);
-    final symbol = await showStockPickerSheet(context: context, stocks: available);
+    final symbol = await showStockPickerSheet(
+      context: context,
+      stocks: stocks,
+      addedSymbols: watchlist.symbols.toSet(),
+    );
     if (symbol == null || !context.mounted) return;
     context
         .read<WatchlistBloc>()
