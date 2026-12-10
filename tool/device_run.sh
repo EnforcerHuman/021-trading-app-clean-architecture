@@ -14,7 +14,7 @@ set -uo pipefail
 PLATFORM="${1:?usage: device_run.sh android|ios}"
 DEVICE="${2:-}"
 OUT=artifacts
-LIMIT=900
+LIMIT="${DEVICE_RUN_LIMIT:-900}"
 mkdir -p "$OUT/screens"
 
 if [ -z "$DEVICE" ]; then
