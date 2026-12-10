@@ -94,18 +94,27 @@ class _TicketBody extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: ListView(
-            padding: responsive.padding(
-              horizontal: AppDimens.spaceLg,
-              vertical: AppDimens.spaceMd,
+            // The action bar is a sibling below this list, so the list ends at
+            // the bar's top edge. With the keyboard up the panel is taller than
+            // the space it gets, and the last row used to come to rest sliced
+            // by that edge. The bottom padding gives the row room to clear the
+            // bar instead, and the gaps are tight enough that the panel fits
+            // with the keyboard up on a phone.
+            padding: EdgeInsets.only(
+              left: responsive.width(AppDimens.spaceLg),
+              right: responsive.width(AppDimens.spaceLg),
+              top: responsive.height(AppDimens.spaceSm),
+              bottom: responsive.height(AppDimens.spaceMd) +
+                  responsive.height(AppDimens.buttonHeight),
             ),
             children: <Widget>[
               _PriceCard(ready: ready),
-              responsive.verticalGap(AppDimens.spaceLg),
+              responsive.verticalGap(AppDimens.spaceMd),
               TicketSideSelector(side: ready.side),
-              responsive.verticalGap(AppDimens.spaceLg),
+              responsive.verticalGap(AppDimens.spaceMd),
               _OrderPanel(ready: ready),
               if (ready.submitError != null) ...<Widget>[
-                responsive.verticalGap(AppDimens.spaceMd),
+                responsive.verticalGap(AppDimens.spaceSm),
                 Text(
                   ready.submitError!,
                   style: textTheme.bodySmall?.copyWith(color: context.palette.loss),

@@ -137,6 +137,10 @@ void main() {
     await enterQuantity(tester, '0');
     await dump(tester, '07-qty0');
     expect(find.textContaining('at least 1'), findsWidgets, reason: 'zero quantity blocked');
+    // The keyboard squeezes the panel, so bring the last row clear of the action
+    // bar before the frame; the list's bottom padding is what makes that possible.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -120), warnIfMissed: false);
+    await settle(tester, 600);
     mark('07 zero quantity blocked');
     await shot('07-zero-quantity-blocked');
 
