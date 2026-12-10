@@ -37,22 +37,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            set +e
-            mkdir -p artifacts/screens
-            ( flutter test integration_test/app_flows_test.dart -d emulator-5554 > artifacts/test.log 2>&1; echo $? > artifacts/exit ) &
-            TESTPID=$!
-            i=0
-            while kill -0 $TESTPID 2>/dev/null; do
-              i=$((i+1))
-              adb exec-out screencap -p > "artifacts/screens/android-$i.png" 2>/dev/null
-              sleep 3
-            done
-            wait $TESTPID
-            adb logcat -d > artifacts/logcat.txt 2>/dev/null
-            echo "---- test log ----"
-            cat artifacts/test.log
-            exit $(cat artifacts/exit)
+          script: bash tool/device_run.sh android emulator-5554
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,21 +62,7 @@ jobs:
           xcrun simctl boot "$DEV" || true
           xcrun simctl bootstatus "$DEV" -b || true
       - name: Run the flows on the simulator
-        run: |
-          set +e
-          mkdir -p artifacts/screens
-          ( flutter test integration_test/app_flows_test.dart -d "$SIM" > artifacts/test.log 2>&1; echo $? > artifacts/exit ) &
-          TESTPID=$!
-          i=0
-          while kill -0 $TESTPID 2>/dev/null; do
-            i=$((i+1))
-            xcrun simctl io booted screenshot "artifacts/screens/ios-$i.png" 2>/dev/null
-            sleep 3
-          done
-          wait $TESTPID
-          echo "---- test log ----"
-          cat artifacts/test.log
-          exit $(cat artifacts/exit)
+        run: bash tool/device_run.sh ios "$SIM"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
