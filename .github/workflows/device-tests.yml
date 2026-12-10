@@ -41,8 +41,11 @@ jobs:
           disable-animations: false
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash tool/device_run.sh android emulator-5554
-      - name: Publish evidence to the qa-android branch
+      - name: Publish evidence as release assets (qa-android)
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tool/publish_evidence.sh qa-android-${{ github.run_id }} artifacts
       - uses: actions/upload-artifact@v4
         if: always()
@@ -69,8 +72,11 @@ jobs:
           xcrun simctl bootstatus "$DEV" -b || true
       - name: Run the flows on the simulator
         run: bash tool/device_run.sh ios "$SIM"
-      - name: Publish evidence to the qa-ios branch
+      - name: Publish evidence as release assets (qa-ios)
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tool/publish_evidence.sh qa-ios-${{ github.run_id }} artifacts
       - uses: actions/upload-artifact@v4
         if: always()
